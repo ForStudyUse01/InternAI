@@ -120,6 +120,7 @@ export function HiringSection({
     <>
       <div className={companyDashboardStyles.pageStack}>
         <CompanyDashboardPageIntro
+          eyebrow="Recruitment"
           title="Hiring"
           subtitle={
             isHrScoped ? "Your assigned recruitment workspace." : "Manage roles, pipeline, and shortlisted talent."

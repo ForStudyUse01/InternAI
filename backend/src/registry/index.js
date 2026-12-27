@@ -3,6 +3,8 @@
  * Each module is independently extractable to a future microservice.
  */
 
+// One table maps every URL segment to its feature module's router. `router` is a lazy getter so a module file is only required
+// when it is mounted, which avoids circular requires at load time and keeps module boundaries explicit. Frozen so nothing can mutate it at runtime.
 const MODULE_REGISTRY = Object.freeze([
   { module: "authentication", domain: "authentication", path: "/auth", description: "Authentication, JWT sessions, OTP", get router() { return require("../modules/authentication/routes/auth.routes.js"); } },
   { module: "students", domain: "students", path: "/intern", description: "Student/intern profiles, resume, certifications", get router() { return require("../modules/students/routes/intern.routes.js"); } },
@@ -20,6 +22,7 @@ const MODULE_REGISTRY = Object.freeze([
   { module: "candidates", domain: "candidates", path: "/candidates", description: "Recruiter candidate search", get router() { return require("../modules/candidates/routes/candidate.routes.js"); } }
 ]);
 
+// Called twice from app.js (/api and /api/v1) so both URL families serve identical handlers. `mounted` skips a path that was already registered under this prefix.
 function mountModularApi(app, prefix = "/api") {
   const mounted = new Set();
   for (const entry of MODULE_REGISTRY) {
@@ -29,6 +32,7 @@ function mountModularApi(app, prefix = "/api") {
   }
 }
 
+// Metadata only (no routers); exposed by the /health/detailed endpoint.
 function getModuleManifest() {
   return MODULE_REGISTRY.map(({ module, domain, path, description }) => ({ module, domain, path, description }));
 }

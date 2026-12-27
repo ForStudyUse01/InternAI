@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { useEffect, useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SectionPanel } from "@/components/dashboard/shared/section-panel";
 import { Button } from "@/components/ui/button";
@@ -155,7 +156,9 @@ export default function SearchInternshipsPage() {
 
   return (
     <>
-      <SectionPanel title="Search Internships" subtitle="Explore active internships from verified company postings.">
+      <div className="space-y-5">
+      <DashboardPageHeader eyebrow="Internships" title="Search Internships" subtitle="Explore active internships from verified company postings." />
+      <SectionPanel title="Search Internships" hideTitle>
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-3">
               <SearchInput
@@ -186,9 +189,9 @@ export default function SearchInternshipsPage() {
             </div>
 
             {shouldBlockPageContent(internships) && loading && <SkeletonList rows={4} />}
-            {error && <div className="rounded-xl border border-[var(--ds-danger)]/40 bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{error}</div>}
-            {!error && applyError && <div className="rounded-xl border border-[var(--ds-danger)]/40 bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{applyError}</div>}
-            {!error && applySuccess && <div className="rounded-xl border border-[var(--ds-success)]/40 bg-[var(--ds-success-bg)] px-4 py-3 text-sm text-[var(--ds-success)]">{applySuccess}</div>}
+            {error && <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-danger)_40%,transparent)] bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{error}</div>}
+            {!error && applyError && <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-danger)_40%,transparent)] bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{applyError}</div>}
+            {!error && applySuccess && <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-success)_40%,transparent)] bg-[var(--ds-success-bg)] px-4 py-3 text-sm text-[var(--ds-success)]">{applySuccess}</div>}
 
             {!loading && !error && internships.length === 0 && (
               <EmptyState
@@ -233,7 +236,7 @@ export default function SearchInternshipsPage() {
                   const alreadyApplied = appliedInternshipIds.has(internshipId);
                   const isSaved = savedInternshipIds.has(internshipId);
                   return (
-                    <div key={internshipId} className="surface-subtle px-4 py-3">
+                    <div key={internshipId} className="surface-subtle intern-row px-4 py-3">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -273,6 +276,7 @@ export default function SearchInternshipsPage() {
             )}
           </div>
         </SectionPanel>
+      </div>
         {selectedInternship && (
           <InternApplicationModal
             internship={selectedInternship}

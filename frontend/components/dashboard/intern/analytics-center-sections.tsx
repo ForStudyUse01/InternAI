@@ -293,7 +293,7 @@ export function MockTestHistorySection({ aptitudeRecords }: { aptitudeRecords: A
               </thead>
               <tbody>
                 {points.map((point) => (
-                  <tr key={point.test} className="border-b border-[var(--ds-border)]/60 last:border-0">
+                  <tr key={point.test} className="border-b border-[color:color-mix(in_srgb,var(--ds-border)_60%,transparent)] last:border-0">
                     <td className="py-2 pr-3 font-medium text-[var(--ds-text)]">Test {point.test}</td>
                     <td className="py-2 pr-3 tabular-nums text-[var(--ds-text)]">
                       {point.score}/{point.maxScore}

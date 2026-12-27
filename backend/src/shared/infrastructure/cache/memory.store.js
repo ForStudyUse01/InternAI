@@ -1,5 +1,6 @@
 const store = new Map();
 
+// Lazy expiry: an expired entry is deleted when it is read. There is no sweep timer, so keys that are never read again linger until restart.
 function get(key) {
   const entry = store.get(key);
   if (!entry) return null;

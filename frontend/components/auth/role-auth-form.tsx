@@ -529,7 +529,7 @@ export function RoleAuthForm({ role }: { role: AuthRole }) {
         <h1 className="ds-h1">{roleTitle}</h1>
         <p className="mt-2 text-sm text-[var(--ds-text-secondary)]">{roleCopy}</p>
       </div>
-      <div className="mb-4 grid grid-cols-2 rounded-xl bg-[var(--ds-surface)] p-1">
+      <div className="auth-tabs mb-4 grid grid-cols-2 rounded-xl bg-[var(--ds-surface-raised)] p-1">
         <button
           type="button"
           onClick={() => setModeWithReset("signup")}
@@ -537,7 +537,7 @@ export function RoleAuthForm({ role }: { role: AuthRole }) {
           aria-pressed={mode === "signup"}
           className={`rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-200 ${
             mode === "signup"
-              ? "bg-[var(--ds-card)] text-[var(--ds-text)] shadow-soft"
+              ? "bg-[var(--ds-selected)] text-[var(--ds-text)] shadow-[var(--ds-elev)]"
               : "text-[var(--ds-muted)] hover:text-[var(--ds-text-secondary)]"
           }`}
         >
@@ -553,7 +553,7 @@ export function RoleAuthForm({ role }: { role: AuthRole }) {
           aria-pressed={mode === "login"}
           className={`rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-200 ${
             mode === "login"
-              ? "bg-[var(--ds-card)] text-[var(--ds-text)] shadow-soft"
+              ? "bg-[var(--ds-selected)] text-[var(--ds-text)] shadow-[var(--ds-elev)]"
               : "text-[var(--ds-muted)] hover:text-[var(--ds-text-secondary)]"
           }`}
         >
@@ -782,7 +782,7 @@ export function RoleAuthForm({ role }: { role: AuthRole }) {
           </Button>
         </form>
       ) : (
-        <form className="mt-5 space-y-4" onSubmit={handleSignupSubmit} noValidate>
+        <form className="auth-signup mt-5 grid gap-4" onSubmit={handleSignupSubmit} noValidate>
           {role === "intern" ? (
             <>
               <Input
@@ -966,7 +966,7 @@ export function RoleAuthForm({ role }: { role: AuthRole }) {
               </div>
               <PasswordStrength password={companyData.password} />
 
-              <p className="rounded-xl border border-[var(--ds-warning)]/40 bg-[var(--ds-warning-bg)] px-3 py-2 text-xs text-[var(--ds-warning)]">
+              <p className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-warning)_40%,transparent)] bg-[var(--ds-warning-bg)] px-3 py-2 text-xs text-[var(--ds-warning)]">
                 Verification info: Company accounts are reviewed before posting internships.
               </p>
             </>

@@ -237,6 +237,7 @@ test.describe("Admin dashboard workflows", () => {
     );
 
     await page.goto("/dashboard/admin");
+    await page.getByRole("tab", { name: "Growth" }).click();
     for (const title of ["Student Growth", "Company Registrations", "Internship Growth"]) {
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
     }
@@ -259,6 +260,7 @@ test.describe("Admin dashboard workflows", () => {
     await page.route("**/api/admin/internships*", (route) => route.fulfill({ json: { internships: [] } }));
 
     await page.goto("/dashboard/admin");
+    await page.getByRole("tab", { name: "Growth" }).click();
     await expect(page.getByText("Not enough activity yet")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Student Growth" })).toBeHidden();
     await expect(page.getByRole("heading", { name: "Company Registrations" })).toBeHidden();
@@ -281,6 +283,7 @@ test.describe("Admin dashboard workflows", () => {
       })
     );
     await page.goto("/dashboard/admin");
+    await page.getByRole("tab", { name: "Activity" }).click();
     const panel = page.locator("li", { hasText: "company verified" });
     await expect(panel).toBeVisible();
     await expect(panel).toContainText("admin@internai.com");
@@ -289,6 +292,7 @@ test.describe("Admin dashboard workflows", () => {
   test("recent activity shows an empty state when there are no logs yet", async ({ page }) => {
     await page.route("**/api/admin/activity-logs*", (route) => route.fulfill({ json: { logs: [], page: 1, limit: 20, total: 0 } }));
     await page.goto("/dashboard/admin");
+    await page.getByRole("tab", { name: "Activity" }).click();
     await expect(page.getByText("No activity recorded yet")).toBeVisible();
   });
 

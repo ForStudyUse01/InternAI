@@ -10,6 +10,7 @@ export const INTERN_DASHBOARD_ROUTES = [
   "/dashboard/intern/internships/recommended",
   "/dashboard/intern/internships/search",
   "/dashboard/intern/internships/saved",
+  "/dashboard/intern/ai-assistance/linkedin",
   "/dashboard/intern/applications",
   "/dashboard/intern/interviews",
   "/dashboard/intern/calendar",

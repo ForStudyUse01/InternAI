@@ -2,7 +2,6 @@
 
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatedBackground } from "@/components/dashboard/shared/AnimatedBackground";
 import { PortalBrandHeader } from "@/components/brand/portal-brand-header";
 import { DashboardShellHeader } from "@/components/dashboard/shared/dashboard-shell-header";
 import { DashboardSidebarNav } from "@/components/dashboard/shared/dashboard-sidebar-nav";
@@ -142,7 +141,7 @@ export function InternShell({ welcomeName, onLogout, children }: InternShellProp
   const onOpenMenu = useCallback(() => setMobileOpen(true), []);
 
   return (
-    <div className="min-h-screen bg-[var(--ds-bg)] transition-colors duration-300">
+    <div className="ds-portal min-h-screen bg-[var(--ds-bg)] transition-colors duration-300">
       <div className="mx-auto flex max-w-[1600px]">
         <InternShellSidebar
           mobileOpen={mobileOpen}
@@ -155,7 +154,6 @@ export function InternShell({ welcomeName, onLogout, children }: InternShellProp
         />
 
         <div className="relative min-w-0 flex-1 overflow-hidden">
-          <AnimatedBackground className="opacity-75" />
           <InternShellHeader
             welcomeName={welcomeName}
             notificationUnread={notificationUnread}

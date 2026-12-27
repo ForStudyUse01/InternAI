@@ -86,7 +86,7 @@ export function WeeklyStreakBanner({
     <ScrollReveal variant="fade-up" distance={10}>
       <div className={cn(cardBase, "flex flex-wrap items-center justify-between gap-4 p-5")}>
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--ds-warning)]/15 text-[var(--ds-warning)]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color:color-mix(in_srgb,var(--ds-warning)_15%,transparent)] text-[var(--ds-warning)]">
             <AppIcon icon={Flame} size="md" className="text-current" />
           </span>
           <div>
@@ -298,7 +298,7 @@ export function UpcomingDeadlinesSection({
                     <p className="truncate text-sm font-semibold text-[var(--ds-text)]">{item.label}</p>
                     <p className="truncate text-xs text-[var(--ds-muted)]">{item.detail}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[var(--ds-warning)]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--ds-warning)]">
+                  <span className="shrink-0 rounded-full bg-[color:color-mix(in_srgb,var(--ds-warning)_10%,transparent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ds-warning)]">
                     {daysLeft === 0 ? "Today" : `${daysLeft}d left`}
                   </span>
                 </li>
@@ -355,7 +355,7 @@ export function RecentApplicationsRail({ applications }: { applications: Applica
                     <span className="font-normal text-[var(--ds-muted)]">@ {app.internship?.company?.companyName || "Company"}</span>
                   </p>
                   <div className="mt-1 flex items-center gap-2">
-                    <span className="rounded-full bg-[var(--ds-accent)]/10 px-2 py-0.5 text-[11px] font-semibold capitalize text-[var(--ds-accent)]">
+                    <span className="rounded-full bg-[color:color-mix(in_srgb,var(--ds-accent)_10%,transparent)] px-2 py-0.5 text-[11px] font-semibold capitalize text-[var(--ds-accent)]">
                       {(app.status || "pending").replace(/_/g, " ")}
                     </span>
                     <span className="text-[11px] text-[var(--ds-muted)]">
@@ -446,9 +446,9 @@ export function MockTestProgressSection() {
 /* ============================== Certificates ============================== */
 
 const CERT_STATUS_TONE: Record<string, string> = {
-  verified: "bg-[var(--ds-success)]/10 text-[var(--ds-success)]",
-  pending_verification: "bg-[var(--ds-warning)]/10 text-[var(--ds-warning)]",
-  rejected: "bg-[var(--ds-danger)]/10 text-[var(--ds-danger)]"
+  verified: "bg-[color:color-mix(in_srgb,var(--ds-success)_10%,transparent)] text-[var(--ds-success)]",
+  pending_verification: "bg-[color:color-mix(in_srgb,var(--ds-warning)_10%,transparent)] text-[var(--ds-warning)]",
+  rejected: "bg-[color:color-mix(in_srgb,var(--ds-danger)_10%,transparent)] text-[var(--ds-danger)]"
 };
 
 export function CertificatesSection() {

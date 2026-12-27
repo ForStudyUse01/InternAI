@@ -21,6 +21,9 @@ import {
 } from "@/lib/skill-gap-dictionary";
 import { normalizeSkillList, toDisplaySkill } from "@/lib/skill-normalizer";
 
+// Client-side skill-gap engine. Pipeline: extractSkillsFromResume (evidence in three passes) -> resolveSkillGapTarget (role preset or real
+// internship -> tiered skill list) -> assessOneSkill (match layer + confidence per skill) -> calculateSkillGap (aggregate score,
+// recommendations, quick wins) -> chart helpers (STEP 1-3). Fully deterministic: no network or AI calls, same inputs give the same result.
 export type SkillStatus = "present" | "partial" | "missing";
 export type ConfidenceTier = "high" | "medium" | "low";
 export type MatchLayer = "exact" | "semantic" | "context" | "none";
@@ -432,6 +435,7 @@ function userHasExact(skill: string, extracted: ExtractedResumeSkills): boolean 
   return extracted.pass1.has(skill) || extracted.verified.has(skill);
 }
 
+// Looks for a known equivalent skill (SEMANTIC_EQUIVALENTS) when the exact one is absent. Returns which equivalent matched so its evidence can be reused.
 function userHasSemantic(skill: string, extracted: ExtractedResumeSkills): string | null {
   const equivalents = SEMANTIC_EQUIVALENTS[skill] || [skill];
   for (const eq of equivalents) {
@@ -471,6 +475,9 @@ function buildExplanation(
   return `${displayName} marked missing because no project or skills evidence found`;
 }
 
+// Confidence ladder: exact listing + project/experience evidence 0.95; exact listing only 0.85; semantic equivalent 0.75 (with context) or 0.65;
+// context-only mention 0.6 (two or more pieces of evidence) or 0.4. Confidence >= 0.5 counts as present and verified, >= 0.35 as partial,
+// anything lower as missing. A bare skills-list entry is weaker proof than a skill demonstrated in a project, hence the context bonus.
 function assessOneSkill(
   normalized: string,
   tier: SkillTier,
@@ -550,6 +557,8 @@ function assessOneSkill(
   };
 }
 
+// Tier-weighted coverage on a 0-100 scale: core skills count double, secondary once, optional half (TIER_WEIGHT). Only verified skills earn
+// credit and 'partial' earns half, so unproven claims never inflate the score.
 function computeWeightedMatch(assessments: SkillAssessment[]): number {
   let numerator = 0;
   let denominator = 0;
@@ -798,6 +807,8 @@ function buildRecommendedSkills(assessments: SkillAssessment[], roleLabel: strin
   return items.sort((x, y) => rank[x.priority] - rank[y.priority]);
 }
 
+// Main entry used by the UI. Internship targets additionally run education, experience and certification checks that mirror the backend ATS
+// engine; generic role presets carry no such requirements, so only the tiered skill assessment applies.
 export function calculateSkillGap(profile: InternProfile | null, target: SkillGapTarget): SkillGapResult {
   const extracted = extractSkillsFromResume(profile);
   const { roleKey: resolvedKey, roleLabel, tiers, mappingReliable, internshipMode, internship } = resolveSkillGapTarget(target);

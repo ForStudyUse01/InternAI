@@ -2,6 +2,7 @@ const fs = require("fs/promises");
 const path = require("path");
 const { PLATFORM_CONFIG } = require("../../config/platform.config");
 
+// Needs provider=cloudinary AND all three credentials; partial configuration silently means local storage.
 function isCloudinaryEnabled() {
   return (
     PLATFORM_CONFIG.storage.provider === "cloudinary" &&
@@ -11,6 +12,7 @@ function isCloudinaryEnabled() {
   );
 }
 
+// The upload middleware has already written the file to disk; this only maps it to the public /uploads URL served by express.static in app.js.
 async function uploadLocal(filePath, folder) {
   return {
     provider: "local",
@@ -41,6 +43,8 @@ async function uploadCloudinary(filePath, folder, resourceType = "auto") {
   };
 }
 
+// Provider fallback: try Cloudinary when configured (hosts with ephemeral disks need it); if that upload fails, keep the file on local disk
+// instead of failing the user's upload. The returned {provider, url, publicId} is what callers persist, so reads work for either provider.
 async function storeUploadedFile({ filePath, folder = "resumes", resourceType = "auto" }) {
   if (!filePath) {
     throw new Error("filePath is required");

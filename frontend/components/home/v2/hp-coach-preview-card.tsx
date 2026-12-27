@@ -1,9 +1,11 @@
 "use client";
 
-import { memo, useRef } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { Fragment, memo, useRef, type CSSProperties } from "react";
+import { useInView, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 
 const DEFAULT_ALIGNMENT_SCORE = 78;
+const QUOTE_REST =
+  "aligned with Data Analyst roles. Improving SQL and Power BI can significantly increase matching opportunities.";
 
 type HpCoachPreviewCardProps = {
   score?: number;
@@ -17,13 +19,31 @@ export const HpCoachPreviewCard = memo(function HpCoachPreviewCard({
   const reducedMotion = useReducedMotion();
   const glowActive = isInView && !reducedMotion;
   const label = `${score}%`;
+  const words = ["You", "are", label, ...QUOTE_REST.split(" ")];
+
+  // The sentence lights up word by word as it crosses the screen. One CSS variable drives
+  // every word (see .hp-lit), so scrolling never re-renders React.
+  const quoteRef = useRef<HTMLQuoteElement>(null);
+  const { scrollYProgress } = useScroll({ target: quoteRef, offset: ["start 0.9", "end 0.45"] });
+  useMotionValueEvent(scrollYProgress, "change", (value) =>
+    quoteRef.current?.style.setProperty("--p", String(value))
+  );
 
   return (
-    <div ref={containerRef} className="hp-coach hp-surface">
+    <div ref={containerRef} className="hp-coach">
       <p className="hp-coach-tag">Insight · Data Analyst track</p>
-      <blockquote className="hp-coach-quote">
-        You are <strong>{label}</strong> aligned with Data Analyst roles. Improving SQL and Power BI can
-        significantly increase matching opportunities.
+      <blockquote
+        ref={quoteRef}
+        className="hp-coach-quote"
+        style={{ "--n": words.length + 1 } as CSSProperties}
+      >
+        {words.map((word, index) => (
+          <Fragment key={index}>
+            <span className="hp-lit" style={{ "--i": index } as CSSProperties}>
+              {word === label ? <strong>{word}</strong> : word}
+            </span>{" "}
+          </Fragment>
+        ))}
       </blockquote>
       <div className="hp-coach-metric">
         <strong>{label}</strong>

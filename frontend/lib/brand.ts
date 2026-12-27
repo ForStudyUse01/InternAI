@@ -2,7 +2,8 @@ export const BRAND_NAME = "InternAI";
 export const BRAND_TAGLINE = "Connecting Skills to Success";
 export const BRAND_TAGLINE_ALT = "Connecting Skills to Success";
 export const BRAND_PORTAL_NAME = "InternAI Platform";
-export const BRAND_LOGO_PATH = "/brand/icon-mark.png";
+/** Transparent copy of icon-mark.png, so it does not sit in a navy box in light mode. */
+export const BRAND_LOGO_PATH = "/brand/icon-mark-clear.png";
 export const BRAND_LOGO_FULL_PATH = "/brand/logo-full.png";
 export const BRAND_LOGO_FULL_TAGLINE_PATH = "/brand/logo-full-tagline.png";
 export const BRAND_SUPPORT_EMAIL = "support@internai.example";

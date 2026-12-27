@@ -12,6 +12,7 @@ import type { LucideIcon } from "lucide-react";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { SkillGapAnalysisPanel } from "@/components/dashboard/intern/skill-gap-analysis-panel";
 import { AppIcon } from "@/components/icons/app-icon";
+import { TARGET_ROLE_OPTIONS } from "@/lib/data/role-skill-profiles";
 import type { InternProfile, InternshipListing, ResumeAnalysis } from "@/lib/intern-portal";
 import { cn } from "@/lib/utils";
 
@@ -149,10 +150,13 @@ function InsightCard({
 }
 
 export function ResumeIntelligenceDashboard({ profile, analysis, onTargetRoleChange, loadingRole, internship }: Props) {
+  // Local mirror of the selected role for the dropdown. The parent owns the actual fetch through onTargetRoleChange (re-requests the score
+  // with ?targetRole=), so this only keeps the control responsive.
   const [targetRole, setTargetRole] = useState(
     analysis?.skillIntelligence?.targetRoleKey || "full_stack_developer"
   );
 
+  // Prefer the V2 composite scores from the backend and fall back to older fields so analyses saved before V2 still render.
   const composite = analysis?.compositeScores;
   const overall = composite?.overall ?? analysis?.overallScore ?? profile?.resume?.score ?? 0;
 
@@ -185,11 +189,33 @@ export function ResumeIntelligenceDashboard({ profile, analysis, onTargetRoleCha
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h2 className="text-lg font-bold tracking-tight text-[var(--ds-text)]">Resume Intelligence</h2>
-        <p className="mt-0.5 text-sm text-[var(--ds-text-secondary)]">
-          ATS-weighted analysis · {analysis?.intelligenceVersion === "v2" ? "Structured engine active" : "Refresh score for V2"}
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-[var(--ds-text)]">Resume Intelligence</h2>
+          <p className="mt-0.5 text-sm text-[var(--ds-text-secondary)]">
+            ATS-weighted analysis · {analysis?.intelligenceVersion === "v2" ? "Structured engine active" : "Refresh score for V2"}
+          </p>
+        </div>
+        {/* Generic-role picker. Hidden once a real internship is chosen: the score is then
+            computed against that posting's own skills, so a role preset would be ignored. */}
+        {!internship && (
+          <select
+            aria-label="Generic role"
+            className="ds-input ds-select h-10 max-w-xs text-base disabled:opacity-60"
+            value={targetRole}
+            disabled={loadingRole}
+            onChange={(e) => {
+              setTargetRole(e.target.value);
+              onTargetRoleChange?.(e.target.value);
+            }}
+          >
+            {TARGET_ROLE_OPTIONS.map((role) => (
+              <option key={role.key} value={role.key}>
+                {role.label}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Resume Score — centered hero */}

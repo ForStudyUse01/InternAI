@@ -81,28 +81,21 @@ function SidebarSectionItems({
             onPointerDown={() => warmRoute(item.href, true)}
             onClick={() => onItemClick(item.href)}
             className={cn(
-              "group relative flex items-center gap-2.5 rounded-xl py-2.5 pl-3.5 pr-3 text-sm font-medium transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-focus-ring)]",
+              "group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-focus-ring)]",
               collapsed && "h-11 w-11 justify-center gap-0 p-0",
               active
-                ? "bg-[var(--ds-surface-raised)] text-[var(--ds-accent)] shadow-[0_4px_14px_var(--ds-shadow)]"
+                ? "bg-[var(--ds-surface-raised)] font-semibold text-[var(--ds-text)] shadow-[inset_0_0_0_1px_var(--ds-border)] [&_svg]:!text-[var(--ds-primary-text)]"
                 : cn(
-                    "text-[var(--ds-muted)] hover:bg-[var(--ds-hover)] hover:text-[var(--ds-text)]",
+                    "text-[var(--ds-text-secondary)] hover:bg-[var(--ds-hover)] hover:text-[var(--ds-text)]",
                     !collapsed && "hover:translate-x-0.5"
                   ),
               muted && "opacity-90"
             )}
           >
-            <span
-              className={cn(
-                "absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[var(--ds-primary-text)] transition-all duration-150 dark:bg-[var(--ds-primary)]",
-                active ? "opacity-100" : "opacity-0"
-              )}
-              aria-hidden
-            />
             <SidebarIcon icon={item.icon} />
             {!collapsed ? <span className="flex-1">{item.label}</span> : null}
             {!collapsed && item.badge && item.badge > 0 ? (
-              <span className="rounded-full bg-[var(--ds-primary)] px-2 py-0.5 text-[10px] font-bold text-[var(--ds-on-primary)]">
+              <span className="rounded-full bg-[var(--ds-primary)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--ds-on-primary)]">
                 {item.badge > 9 ? "9+" : item.badge}
               </span>
             ) : null}
@@ -141,6 +134,8 @@ function CollapsibleSidebarSection({
     [section.items, pathname, pendingHref, isItemActive]
   );
   const [open, setOpen] = useState(hasActiveChild);
+  // A folded section must still show unread counts from the links inside it.
+  const badge = section.items.reduce((total, item) => total + (item.badge ?? 0), 0);
   const panelId = `sidebar-section-${slugifySectionTitle(section.title)}`;
   const HeaderIcon = section.collapsibleIcon ?? UserCircle2;
 
@@ -176,14 +171,18 @@ function CollapsibleSidebarSection({
         <AppIcon icon={HeaderIcon} size="xs" className={hasActiveChild ? "!text-[var(--ds-accent)]" : undefined} />
         <span
           className={cn(
-            "flex-1 text-[11px] font-semibold uppercase tracking-[0.14em]",
+            "flex-1 text-xs font-medium",
             hasActiveChild ? "text-[var(--ds-text)]" : "text-[var(--ds-muted)]"
           )}
         >
           {section.title}
         </span>
-        {hasActiveChild && !open ? (
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ds-primary-text)] dark:bg-[var(--ds-primary)]" aria-hidden />
+        {!open && badge > 0 ? (
+          <span className="rounded-full bg-[var(--ds-primary)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--ds-on-primary)]">
+            {badge > 9 ? "9+" : badge}
+          </span>
+        ) : hasActiveChild && !open ? (
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ds-primary)]" aria-hidden />
         ) : null}
         <motion.span
           animate={{ rotate: open ? 90 : 0 }}
@@ -275,7 +274,7 @@ function SidebarNavInner({ sections, isItemActive, onNavigate, collapsed = false
             {collapsed ? (
               index > 0 ? <div className="mx-auto mb-1 h-px w-8 bg-[var(--ds-border)]" aria-hidden /> : null
             ) : (
-              <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ds-muted)]">
+              <p className="px-3 text-xs font-medium text-[var(--ds-muted)]">
                 {section.title}
               </p>
             )}

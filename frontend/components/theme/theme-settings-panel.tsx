@@ -31,47 +31,41 @@ const ThemeCard = memo(function ThemeCard({ palette, selected, onSelect }: Theme
       )}
       style={{ background: "var(--ds-surface)" }}
     >
-      {/* Mini dashboard mockup rendered in the CARD'S OWN palette, independent of the app's currently active theme */}
+      {/* Mini dashboard in the card's own theme: the generated token CSS also targets [data-theme-preview]. */}
       <div
         aria-hidden
-        className="relative flex h-24 w-full overflow-hidden rounded-lg border"
-        style={{ borderColor: `${palette.text}1a`, background: palette.neutral }}
+        data-theme-preview={palette.id}
+        className="relative flex h-24 w-full overflow-hidden rounded-lg border border-[var(--ds-border)] bg-[var(--ds-bg)]"
       >
         {/* mini sidebar */}
-        <div className="flex w-6 flex-col items-center gap-1.5 py-2" style={{ background: palette.surface }}>
-          <span className="h-1.5 w-1.5 rounded-full" style={{ background: palette.primary }} />
-          <span className="h-1 w-3 rounded-full opacity-60" style={{ background: palette.text }} />
-          <span className="h-1 w-3 rounded-full opacity-40" style={{ background: palette.text }} />
-          <span className="h-1 w-3 rounded-full opacity-40" style={{ background: palette.text }} />
+        <div className="flex w-6 flex-col items-center gap-1.5 border-r border-[var(--ds-border)] bg-[var(--ds-surface)] py-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--ds-primary)]" />
+          <span className="h-1 w-3 rounded-full bg-[var(--ds-text)] opacity-60" />
+          <span className="h-1 w-3 rounded-full bg-[var(--ds-text)] opacity-40" />
+          <span className="h-1 w-3 rounded-full bg-[var(--ds-text)] opacity-40" />
         </div>
 
         <div className="flex flex-1 flex-col">
           {/* mini navbar */}
-          <div
-            className="flex h-4 items-center justify-between px-1.5"
-            style={{ background: palette.surface, borderBottom: `1px solid ${palette.text}14` }}
-          >
-            <span className="h-1 w-6 rounded-full opacity-70" style={{ background: palette.text }} />
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: palette.accent }} />
+          <div className="flex h-4 items-center justify-between border-b border-[var(--ds-border)] bg-[var(--ds-surface)] px-1.5">
+            <span className="h-1 w-6 rounded-full bg-[var(--ds-text)] opacity-70" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--ds-primary)]" />
           </div>
 
           {/* mini card + button + tiny bar chart */}
           <div className="flex flex-1 gap-1.5 p-1.5">
-            <div className="flex flex-1 flex-col justify-between rounded-md p-1.5" style={{ background: palette.surface }}>
-              <span className="h-1 w-8 rounded-full opacity-60" style={{ background: palette.text }} />
+            <div className="flex flex-1 flex-col justify-between rounded-md border border-[var(--ds-border)] bg-[var(--ds-surface)] p-1.5">
+              <span className="h-1 w-8 rounded-full bg-[var(--ds-text)] opacity-60" />
               <div className="flex items-end gap-0.5">
                 {[0.4, 0.7, 0.5, 0.9, 0.6].map((h, i) => (
                   <span
                     key={i}
-                    className="w-1 rounded-sm"
-                    style={{ height: `${h * 14}px`, background: i % 2 === 0 ? palette.primary : palette.accent }}
+                    className={cn("w-1 rounded-sm", i % 2 === 0 ? "bg-[var(--ds-chart-1)]" : "bg-[var(--ds-chart-2)]")}
+                    style={{ height: `${h * 14}px` }}
                   />
                 ))}
               </div>
-              <span
-                className="mt-1 inline-flex w-fit rounded px-1.5 py-0.5 text-[6px] font-semibold"
-                style={{ background: palette.primary, color: palette.neutral }}
-              >
+              <span className="mt-1 inline-flex w-fit rounded bg-[var(--ds-primary)] px-1.5 py-0.5 text-[6px] font-semibold text-[var(--ds-on-primary)]">
                 Button
               </span>
             </div>
@@ -81,15 +75,9 @@ const ThemeCard = memo(function ThemeCard({ palette, selected, onSelect }: Theme
         {selected ? (
           <motion.div
             layoutId="theme-card-selected-check"
-            className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full ring-1 ring-black/10"
-            style={{ background: palette.primary }}
+            className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--ds-primary)]"
           >
-            <AppIcon
-              icon={Check}
-              size="xs"
-              style={{ color: palette.neutral }}
-              className="drop-shadow-[0_0_1.5px_rgba(0,0,0,0.7)]"
-            />
+            <AppIcon icon={Check} size="xs" style={{ color: "var(--ds-on-primary)" }} />
           </motion.div>
         ) : null}
       </div>
@@ -134,7 +122,7 @@ function AppearanceToggle({ appearance, onChange }: { appearance: Appearance; on
               />
             ) : null}
             <span className="relative flex items-center gap-1.5">
-              <AppIcon icon={option.icon} size="xs" />
+              <AppIcon icon={option.icon} size="xs" style={{ color: "inherit" }} />
               {option.label}
             </span>
           </button>

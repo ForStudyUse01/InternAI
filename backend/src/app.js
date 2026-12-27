@@ -33,6 +33,7 @@ const configuredClientUrls = String(process.env.CLIENT_URL || "")
   .map((url) => url.trim())
   .filter(Boolean);
 const allowVercelPreview = String(process.env.ALLOW_VERCEL_PREVIEW || "false").toLowerCase() === "true";
+// Origin allowlist for production CORS (see cors() below). Outside production every origin is accepted to ease local development.
 const allowedOrigins = [
   ...configuredClientUrls,
   "http://localhost:3000",
@@ -43,6 +44,7 @@ const allowedOrigins = [
 
 app.use(compression({ threshold: 1024 }));
 app.use(
+  // This server only returns JSON and files, never HTML pages, so the CSP is locked down completely (no scripts, no framing).
   helmet({
     contentSecurityPolicy: {
       directives: {
@@ -76,6 +78,8 @@ app.use((req, res, next) => {
   next();
 });
 app.use(
+  // Browser access control. Requests without an Origin (curl, server-to-server, health checks) pass; browsers must be on the allowlist in production.
+  // credentials:true is required because the frontend lives on a different origin and the session flow sends cookies/headers cross-origin.
   cors({
     origin(origin, callback) {
       if (!origin) return callback(null, true);
@@ -102,6 +106,7 @@ app.use(
     exposedHeaders: ["X-Report-Number"]
   })
 );
+// Request pipeline order is load-bearing: body parsers -> mongoSanitize (needs a parsed body) -> cookies -> request id -> static files -> rate limit -> routes -> notFound -> error handler.
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 // Must run after body parsing — otherwise req.body is still undefined and never sanitized.
@@ -109,6 +114,7 @@ app.use(mongoSanitize());
 app.use(cookieParser());
 app.use(requestIdMiddleware);
 app.use(
+  // Serves the local-storage fallback files (see shared/infrastructure/storage/storage.adapter.js). Dotfiles and directory listings are refused.
   "/uploads",
   express.static(path.join(__dirname, "modules/uploads"), { maxAge: "7d", immutable: true, dotfiles: "deny", index: false })
 );
@@ -121,6 +127,8 @@ if (process.env.NODE_ENV !== "test") {
 }
 
 app.use(
+  // Per-IP limiter scoped to /api only (health checks and static uploads are not throttled). Counters are in-process memory and rely on
+  // 'trust proxy' above to see the real client IP rather than the proxy's.
   "/api",
   rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -208,9 +216,12 @@ app.get("/health/detailed", (req, res) =>
 
 app.use("/health/cache", cacheHealthRoute);
 
+// The same module routers are mounted under two prefixes: /api (original clients) and /api/v1 (versioned contract). Both must be
+// registered before notFound/error middleware, which have to stay last.
 mountModularApi(app, "/api");
 mountModularApi(app, "/api/v1");
 
+// Terminal handlers: anything no route matched becomes a 404; any error thrown or passed via next(err) is turned into the standard API error envelope.
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 

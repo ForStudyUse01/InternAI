@@ -96,6 +96,8 @@ function initInterviewSocket() {
   }
 
   io.on("connection", (socket) => {
+    // Entry is gated by interviewRoomService.joinRoom (invited participant + time window). The server then evicts a stale duplicate
+    // connection of the same user, updates the live roster and tells the other participants.
     socket.on("interview:join", async ({ roomId }, callback) => {
       try {
         const normalizedRoomId = normalizeRoomId(roomId);
@@ -163,6 +165,8 @@ function initInterviewSocket() {
       }
     });
 
+    // WebRTC signalling relay only (offer/answer/ICE); audio and video travel peer-to-peer. Access is re-verified on every signal and the target must be
+    // in this room's roster, so a client cannot push signals to arbitrary socket ids.
     socket.on("interview:signal", async ({ roomId, targetSocketId, signal }, callback) => {
       try {
         const normalizedRoomId = normalizeRoomId(roomId);

@@ -18,6 +18,8 @@ export function InternshipPicker({ value, onChange, disabled }: Props) {
     let cancelled = false;
     (async () => {
       try {
+        // Active postings plus postings the intern already applied to (which may no longer be active), merged by _id below so there are no
+        // duplicates and applied ones stay selectable. `cancelled` stops state updates after the component unmounts.
         const [active, applications] = await Promise.all([fetchActiveInternships(), fetchInternApplications()]);
         if (cancelled) return;
         const byId = new Map<string, InternshipListing>();
@@ -71,6 +73,7 @@ export function InternshipPicker({ value, onChange, disabled }: Props) {
         onChange(id, internship);
       }}
     >
+      {/* Empty value = no internship chosen; the parent then falls back to scoring against a generic role preset. */}
       <option value="">Generic role comparison</option>
       {options.map((opt) => (
         <option key={opt._id} value={opt._id}>

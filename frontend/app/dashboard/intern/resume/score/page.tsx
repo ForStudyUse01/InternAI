@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ResumeIntelligenceDashboard } from "@/components/dashboard/intern/resume-intelligence-dashboard";
@@ -90,6 +91,7 @@ export default function InternResumeScorePage() {
           <SkeletonPage />
         ) : (
           <div className="space-y-5">
+            <DashboardPageHeader eyebrow="My profile" title="Resume Score" subtitle="How your resume reads for the role you are aiming at." />
             {error && (
               <div className="rounded-xl border border-[var(--ds-danger)] bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">
                 {error}

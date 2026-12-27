@@ -23,7 +23,7 @@ export function CompanyAnalyticsOverviewView({ analytics, hrInsights }: CompanyA
 
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Company Analytics" subtitle="Recruiter performance and hiring analytics." />
+      <CompanyDashboardPageIntro eyebrow="Company Admin" title="Company Analytics" subtitle="Recruiter performance and hiring analytics." />
       {!analytics ? (
         <Empty text="Analytics not available." />
       ) : (
@@ -34,7 +34,7 @@ export function CompanyAnalyticsOverviewView({ analytics, hrInsights }: CompanyA
                 icon={Award}
                 label="Total Hires"
                 value={<span className="ds-stat-value text-[var(--ds-primary-text)]">{hiringAnalytics.totalHires}</span>}
-                className="ring-1 ring-[var(--ds-primary)]/30 bg-[color-mix(in_srgb,var(--ds-primary)_5%,transparent)]"
+                className="ring-1 ring-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--ds-primary)_5%,transparent)]"
               />
               <InfoTile icon={Users} label="Total Applications" value={<span className="ds-stat-value">{hiringAnalytics.totalApplications}</span>} />
               <InfoTile icon={Layers} label="Internships Posted" value={<span className="ds-stat-value">{hiringAnalytics.internshipPerformance}</span>} />
@@ -142,7 +142,7 @@ export function CompanySalaryAnalyticsView({ analytics, canViewSalary, currentUs
           <InfoTile
             label={centralTendencyLabel}
             value={<span className="text-[var(--ds-primary-text)]">{formatCurrency(central)}</span>}
-            className="ring-1 ring-[var(--ds-primary)]/30 bg-[color-mix(in_srgb,var(--ds-primary)_5%,transparent)]"
+            className="ring-1 ring-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--ds-primary)_5%,transparent)]"
           />
           <InfoTile label="Max" value={formatCurrency(distStats.max)} className="opacity-90" />
         </div>
@@ -165,7 +165,7 @@ export function CompanySalaryAnalyticsView({ analytics, canViewSalary, currentUs
 
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Salary Insights" subtitle="Company stipend and salary analytics." />
+      <CompanyDashboardPageIntro eyebrow="Company Admin" title="Salary Insights" subtitle="Company stipend and salary analytics." />
       {!canViewSalary ? (
         <EmptyState
           title="Restricted section"
@@ -181,7 +181,7 @@ export function CompanySalaryAnalyticsView({ analytics, canViewSalary, currentUs
               icon={DollarSign}
               label="Average Package"
               value={<span className="ds-stat-value text-[var(--ds-primary-text)]">{formatCurrency(analytics.salaryAnalytics.averagePackage)}</span>}
-              className="ring-1 ring-[var(--ds-primary)]/30 bg-[color-mix(in_srgb,var(--ds-primary)_5%,transparent)]"
+              className="ring-1 ring-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--ds-primary)_5%,transparent)]"
             />
             <InfoTile
               icon={TrendingUp}

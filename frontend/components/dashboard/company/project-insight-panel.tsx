@@ -11,7 +11,7 @@ export function ProjectInsightPanel({ insights, confidenceWarning }: ProjectInsi
   return (
     <div className="space-y-3">
       {confidenceWarning ? (
-        <div role="status" className="rounded-lg border border-[var(--ds-warning)]/40 bg-[var(--ds-warning-bg)] px-3.5 py-2.5 text-sm text-[var(--ds-warning)]">
+        <div role="status" className="rounded-lg border border-[color:color-mix(in_srgb,var(--ds-warning)_40%,transparent)] bg-[var(--ds-warning-bg)] px-3.5 py-2.5 text-sm text-[var(--ds-warning)]">
           {confidenceWarning}
         </div>
       ) : null}

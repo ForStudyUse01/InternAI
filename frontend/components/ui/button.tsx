@@ -8,20 +8,20 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const baseClasses =
-  "tilt-3d inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-focus-ring,rgba(59,130,246,0.45))] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.99]";
+  "ds-button tilt-3d inline-flex items-center justify-center gap-2 rounded-lg font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-focus-ring,rgba(59,130,246,0.45))] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.99]";
 
 const variants = {
   primary:
-    "bg-[linear-gradient(135deg,var(--ds-gradient-from,#1f6fff),var(--ds-gradient-to,#22d3ee))] text-[var(--ds-on-primary,#fff)] shadow-glow hover:brightness-110 hover:-translate-y-0.5",
+    "bg-[var(--ds-primary)] text-[var(--ds-on-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(16,24,40,0.16)] hover:bg-[var(--ds-primary-hover)]",
   secondary:
-    "border border-[var(--ds-border)] bg-[var(--ds-surface)] text-[var(--ds-text)] shadow-soft hover:border-[var(--ds-border-strong)] hover:bg-[var(--ds-surface-raised)]",
-  ghost: "bg-transparent text-[var(--ds-muted)] hover:bg-[var(--ds-hover)] hover:text-[var(--ds-text)]"
+    "border border-[var(--ds-border)] bg-[var(--ds-surface)] text-[var(--ds-text)] shadow-[var(--ds-elev)] hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)]",
+  ghost: "bg-transparent text-[var(--ds-text-secondary)] hover:bg-[var(--ds-hover)] hover:text-[var(--ds-text)]"
 };
 
 const sizes = {
-  sm: "h-9 px-4 text-sm",
-  md: "h-11 px-5 text-sm",
-  lg: "h-12 px-6 text-base"
+  sm: "h-9 px-3.5 text-[0.8125rem]",
+  md: "h-10 px-4 text-sm",
+  lg: "h-12 px-6 text-[0.9375rem]"
 };
 
 export function Button({ className, variant = "primary", size = "md", href, children, ...props }: ButtonProps) {

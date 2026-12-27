@@ -54,6 +54,7 @@ async function startServer() {
   logger.info(`[startup] Starting server (NODE_ENV=${process.env.NODE_ENV || "development"})`);
   logger.info(`[startup] Using PORT=${port}`);
 
+  // MongoDB must be connected before seeding, sockets or listen(), so no request or socket handler can run against an unconnected Mongoose.
   await connectDB();
 
   if (process.env.NODE_ENV !== "production" && String(process.env.AUTO_SEED || "true").toLowerCase() !== "false") {
@@ -67,10 +68,15 @@ async function startServer() {
     }
   }
 
+  // Optional infrastructure (Redis cache, Postgres analytics). Each service degrades to a fallback (in-memory cache, no analytics)
+  // rather than blocking startup. Memoized, so app.js's earlier non-blocking call is reused.
   const platformStatus = await bootstrapPlatformServices();
   logger.info("[startup] Platform services:", platformStatus);
 
+  // Plain http server instead of app.listen() so Socket.IO can attach to the same port as the REST API.
   server = http.createServer(app);
+  // Order matters: initChatSocket creates the single Socket.IO instance (with JWT handshake auth);
+  // initInterviewSocket then adds its handlers to that same instance via getChatIo().
   initChatSocket(server);
   initInterviewSocket();
   interviewScheduler.start();
@@ -92,6 +98,8 @@ async function shutdown(signal) {
   logger.info(`[shutdown] ${signal} received, closing gracefully`);
 
   const timeoutMs = Number(process.env.SHUTDOWN_TIMEOUT_MS || 10000);
+  // Safety net: a hung keep-alive connection can block server.close() forever, so force-exit after SHUTDOWN_TIMEOUT_MS.
+  // unref() keeps this timer itself from holding the process open.
   const forceExitTimer = setTimeout(() => {
     logger.error("[shutdown] graceful shutdown timed out, forcing exit");
     process.exit(1);
@@ -133,6 +141,7 @@ async function shutdown(signal) {
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
+// Fail fast: after an unhandled error the process state is unknown, so log and exit and let the host (Render/Docker) restart a clean instance.
 process.on("unhandledRejection", (reason) => {
   logger.error("[fatal] Unhandled Rejection:", reason && reason.stack ? reason.stack : reason);
   process.exit(1);

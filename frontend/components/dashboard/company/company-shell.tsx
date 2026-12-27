@@ -5,24 +5,34 @@ import {
   BarChart3,
   Bell,
   Bookmark,
+  Briefcase,
   Building2,
   CalendarClock,
   CalendarDays,
   ClipboardList,
   Download,
   FilePlus2,
+  FileText,
   GitBranch,
+  Inbox,
   Landmark,
   LayoutGrid,
   MessageSquare,
+  MessagesSquare,
+  NotebookPen,
   Pencil,
+  ScanSearch,
   Search,
   ShieldCheck,
-  Sparkles,
+  Target,
+  UserCheck,
   UserCircle,
-  Users
+  UserCog,
+  UserPen,
+  Users,
+  UsersRound,
+  Wallet
 } from "lucide-react";
-import { AnimatedBackground } from "@/components/dashboard/shared/AnimatedBackground";
 import { PortalBrandHeader } from "@/components/brand/portal-brand-header";
 import { DashboardShellHeader } from "@/components/dashboard/shared/dashboard-shell-header";
 import { DashboardSidebarNav, type DashboardSidebarSection } from "@/components/dashboard/shared/dashboard-sidebar-nav";
@@ -77,34 +87,28 @@ function buildSections({
       title: "Company Profile",
       collapsible: true,
       collapsibleIcon: Building2,
-      items: has(SIDEBAR_MODULE_KEYS.COMPANY_PROFILE)
-        ? [
-            { label: "Company Profile", href: `${base}/profile`, icon: <AppIcon icon={Landmark} /> },
-            { label: "Edit Company Profile", href: `${base}/profile/edit`, icon: <AppIcon icon={Pencil} /> },
-            ...(isCeoOrOwner
-              ? [
-                  { label: "Personal Information", href: `${base}/profile/personal`, icon: <AppIcon icon={UserCircle} /> },
-                  { label: "Edit Personal Information", href: `${base}/profile/personal/edit`, icon: <AppIcon icon={Pencil} /> }
-                ]
-              : []),
-            ...(has(SIDEBAR_MODULE_KEYS.VERIFICATION_STATUS)
-              ? [{ label: "Verification Status", href: `${base}/profile/verification`, icon: <AppIcon icon={ShieldCheck} /> }]
-              : [])
-          ]
-        : [
-            ...(isCeoOrOwner
-              ? [
-                  { label: "Personal Information", href: `${base}/profile/personal`, icon: <AppIcon icon={UserCircle} /> },
-                  { label: "Edit Personal Information", href: `${base}/profile/personal/edit`, icon: <AppIcon icon={Pencil} /> }
-                ]
-              : []),
-            ...(has(SIDEBAR_MODULE_KEYS.VERIFICATION_STATUS)
-              ? [{ label: "Verification Status", href: `${base}/profile/verification`, icon: <AppIcon icon={ShieldCheck} /> }]
-              : [])
-          ]
+      items: [
+        ...(has(SIDEBAR_MODULE_KEYS.COMPANY_PROFILE)
+          ? [
+              { label: "Company Profile", href: `${base}/profile`, icon: <AppIcon icon={Landmark} /> },
+              { label: "Edit Company Profile", href: `${base}/profile/edit`, icon: <AppIcon icon={Pencil} /> }
+            ]
+          : []),
+        ...(isCeoOrOwner
+          ? [
+              { label: "Personal Information", href: `${base}/profile/personal`, icon: <AppIcon icon={UserCircle} /> },
+              { label: "Edit Personal Information", href: `${base}/profile/personal/edit`, icon: <AppIcon icon={UserPen} /> }
+            ]
+          : []),
+        ...(has(SIDEBAR_MODULE_KEYS.VERIFICATION_STATUS)
+          ? [{ label: "Verification Status", href: `${base}/profile/verification`, icon: <AppIcon icon={ShieldCheck} /> }]
+          : [])
+      ]
     },
     {
       title: "Hiring",
+      collapsible: true,
+      collapsibleIcon: Briefcase,
       items: [
         ...(canCreateInternships
           ? [{ label: "Post Internship", href: `${base}/hiring/post`, icon: <AppIcon icon={FilePlus2} /> }]
@@ -115,10 +119,17 @@ function buildSections({
         ...(has(SIDEBAR_MODULE_KEYS.APPLICATIONS)
           ? [
               { label: "Applicants", href: `${base}/hiring/applicants`, icon: <AppIcon icon={Users} /> },
-              { label: "Shortlisted", href: `${base}/hiring/shortlisted`, icon: <AppIcon icon={Users} /> },
+              { label: "Shortlisted", href: `${base}/hiring/shortlisted`, icon: <AppIcon icon={UserCheck} /> },
               { label: "Hiring Pipeline", href: `${base}/hiring/pipeline`, icon: <AppIcon icon={GitBranch} /> }
             ]
-          : []),
+          : [])
+      ]
+    },
+    {
+      title: "Schedule & Inbox",
+      collapsible: true,
+      collapsibleIcon: Inbox,
+      items: [
         ...(has(SIDEBAR_MODULE_KEYS.INTERVIEW_SCHEDULING) || has(SIDEBAR_MODULE_KEYS.INTERVIEW_CALENDAR)
           ? [{ label: "Interviews", href: `${base}/hiring/interviews`, icon: <AppIcon icon={CalendarClock} /> }]
           : []),
@@ -126,22 +137,18 @@ function buildSections({
           ? [{ label: "Calendar", href: `${base}/hiring/calendar`, icon: <AppIcon icon={CalendarDays} /> }]
           : []),
         ...(FEATURE_FLAGS.ENABLE_CHAT && has(SIDEBAR_MODULE_KEYS.MESSAGES)
-          ? [
-              {
-                label: chatUnread > 0 ? `Messages (${chatUnread > 9 ? "9+" : chatUnread})` : "Messages",
-                href: `${base}/chat`,
-                icon: <AppIcon icon={MessageSquare} />
-              }
-            ]
+          ? [{ label: "Messages", href: `${base}/chat`, icon: <AppIcon icon={MessageSquare} />, badge: chatUnread }]
           : []),
         { label: "Notifications", href: `${base}/notifications`, icon: <AppIcon icon={Bell} /> }
       ]
     },
     {
       title: "Matching",
+      collapsible: true,
+      collapsibleIcon: ScanSearch,
       items: [
         ...(has(SIDEBAR_MODULE_KEYS.AI_INSIGHTS)
-          ? [{ label: "AI Matched Candidates", href: `${base}/matching/ai`, icon: <AppIcon icon={Sparkles} /> }]
+          ? [{ label: "AI Matched Candidates", href: `${base}/matching/ai`, icon: <AppIcon icon={Target} /> }]
           : []),
         ...(has(SIDEBAR_MODULE_KEYS.CANDIDATE_SEARCH)
           ? [{ label: "Candidate Search", href: `${base}/matching/search`, icon: <AppIcon icon={Search} /> }]
@@ -153,25 +160,29 @@ function buildSections({
     },
     {
       title: "Feedback & Reports",
+      collapsible: true,
+      collapsibleIcon: FileText,
       items: has(SIDEBAR_MODULE_KEYS.HIRING_REPORTS)
         ? [
-            { label: "Feedback", href: `${base}/reports/feedback`, icon: <AppIcon icon={MessageSquare} /> },
-            { label: "Hiring Notes", href: `${base}/reports/notes`, icon: <AppIcon icon={ClipboardList} /> },
+            { label: "Feedback", href: `${base}/reports/feedback`, icon: <AppIcon icon={MessagesSquare} /> },
+            { label: "Hiring Notes", href: `${base}/reports/notes`, icon: <AppIcon icon={NotebookPen} /> },
             { label: "Reports / Export", href: `${base}/reports/export`, icon: <AppIcon icon={Download} /> }
           ]
         : []
     },
     {
       title: "Company Admin",
+      collapsible: true,
+      collapsibleIcon: UserCog,
       items: [
         ...(has(SIDEBAR_MODULE_KEYS.HR_MANAGEMENT) || has(SIDEBAR_MODULE_KEYS.TEAM_MEMBERS)
-          ? [{ label: "Recruiter Management", href: `${base}/team/recruiters`, icon: <AppIcon icon={Users} /> }]
+          ? [{ label: "Recruiter Management", href: `${base}/team/recruiters`, icon: <AppIcon icon={UsersRound} /> }]
           : []),
         ...(has(SIDEBAR_MODULE_KEYS.ANALYTICS)
           ? [{ label: "Company Analytics", href: `${base}/analytics/company`, icon: <AppIcon icon={BarChart3} /> }]
           : []),
         ...(canViewSalary && has(SIDEBAR_MODULE_KEYS.ANALYTICS)
-          ? [{ label: "Salary Insights", href: `${base}/analytics/salary`, icon: <AppIcon icon={BarChart3} /> }]
+          ? [{ label: "Salary Insights", href: `${base}/analytics/salary`, icon: <AppIcon icon={Wallet} /> }]
           : [])
       ]
     }
@@ -179,7 +190,8 @@ function buildSections({
 }
 
 function isItemActive(pathname: string, href: string) {
-  if (href === "/dashboard/companyCEO" || href === "/dashboard/companyHR") return pathname === href;
+  // Exact for pages that have other sidebar links below their path, or both would light up.
+  if (/^\/dashboard\/company(CEO|HR)(\/profile(\/personal)?)?$/.test(href)) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -216,7 +228,7 @@ export function CompanyShell({ welcomeName, companyAccountType, permissions, sid
   }, [mobileDrawerActive]);
 
   return (
-    <div className="min-h-screen bg-[var(--ds-bg)] transition-colors duration-300">
+    <div className="ds-portal ds-portal-staff min-h-screen bg-[var(--ds-bg)] transition-colors duration-300">
       <div className="mx-auto flex max-w-[1600px]">
         <aside
           ref={dialogRef}
@@ -244,7 +256,6 @@ export function CompanyShell({ welcomeName, companyAccountType, permissions, sid
         {mobileOpen && <button aria-label="Close menu" className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
         <div className="relative min-w-0 flex-1 overflow-hidden">
-          <AnimatedBackground className="opacity-75" />
           <DashboardShellHeader
             welcomeLabel={ROLE_WELCOME_LABEL.company}
             welcomeTagline={ROLE_WELCOME_TAGLINE.company}

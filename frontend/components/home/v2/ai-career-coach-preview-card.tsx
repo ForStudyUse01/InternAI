@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Compass } from "lucide-react";
 import { memo, useEffect, useRef } from "react";
 
 const MAX_TILT_DEG = 5;
@@ -171,12 +171,15 @@ export const AiCareerCoachPreviewCard = memo(function AiCareerCoachPreviewCard()
           <aside className="hp-preview hp-surface hp-preview-3d-card" aria-label="AI Career Coach preview">
             <div ref={sheenRef} className="hp-preview-3d-sheen" aria-hidden />
             <div ref={headerRef} className="hp-preview-header">
-              <Sparkles className="h-4 w-4 text-[var(--hp-accent)]" strokeWidth={1.5} aria-hidden />
+              <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden />
               <span>AI Career Coach</span>
             </div>
             <div className="hp-preview-score">
               <span className="hp-preview-score-label">Resume Match Score</span>
               <span ref={scoreValueRef} className="hp-preview-score-value">82%</span>
+            </div>
+            <div className="hp-preview-meter" aria-hidden>
+              <span style={{ width: "82%" }} />
             </div>
             <div className="hp-preview-block">
               <p className="hp-preview-block-label">Top Missing Skills</p>

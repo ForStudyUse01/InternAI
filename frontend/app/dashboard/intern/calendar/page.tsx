@@ -11,7 +11,7 @@ export default function InternCalendarPage() {
         title="My Calendar"
         subtitle="Decorate dates with emoji stickers and notes, and view your interview schedule."
       />
-      <InterviewCalendar />
+      <InterviewCalendar hideTitle />
     </div>
   );
 }

@@ -20,6 +20,7 @@ const { logActivity } = require("../../../services/activity-log.service");
 const ACCESS_COOKIE_KEY = "accessToken";
 const REFRESH_COOKIE_KEY = "refreshToken";
 
+// Refresh tokens are stored hashed, so a database leak does not hand out usable sessions.
 function hashToken(token) {
   return crypto.createHash("sha256").update(String(token)).digest("hex");
 }
@@ -35,6 +36,8 @@ function parseDurationToMs(durationValue, fallbackMs) {
   return amount * map[unit];
 }
 
+// Cookies are a convenience for browsers; the API itself authenticates by Authorization header / request body, never by cookie (CSRF).
+// Production uses SameSite=None + Secure because the frontend is on another site; locally Lax works over plain http.
 function setAuthCookies(res, { accessToken, refreshToken }) {
   const secure = process.env.NODE_ENV === "production";
   const sameSite = secure ? "none" : "lax";
@@ -61,6 +64,8 @@ function clearAuthCookies(res) {
   res.clearCookie(REFRESH_COOKIE_KEY);
 }
 
+// The single place a session is created (login and refresh both end here): signs both tokens, stores the refresh-token hash on the user
+// (one active refresh token per user, so each new login or refresh invalidates the previous one) and writes an audit log entry.
 async function issueSession({ user, req, res }) {
   const payload = { userId: user._id, role: user.role, adminRole: user.adminRole || null };
   const accessToken = signAccessToken(payload);
@@ -347,6 +352,7 @@ exports.refreshSession = asyncHandler(async (req, res) => {
     throw new AppError("Invalid refresh session", 401);
   }
 
+  // A valid JWT signature is not enough: it must match the hash currently stored for this user, which is how logout and token rotation revoke old refresh tokens.
   if (!user.refreshTokenHash || user.refreshTokenHash !== hashToken(refreshToken)) {
     throw new AppError("Refresh token is not valid", 401);
   }

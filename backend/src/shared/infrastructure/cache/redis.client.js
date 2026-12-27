@@ -5,6 +5,8 @@ const logger = require("../../logger");
 let redisClient = null;
 let useUpstash = false;
 
+// Uses Upstash (REST Redis) only when enabled and credentialed. On any failure the client stays null and every cache call falls back to
+// the in-process memory store: the cache is an optimisation, never a dependency.
 async function initRedisClient() {
   if (!PLATFORM_CONFIG.redis.enabled) {
     return null;
@@ -31,6 +33,8 @@ async function initRedisClient() {
   }
 }
 
+// cacheGet/cacheSet/cacheDel/cacheIncr pick their backend at call time (Upstash if connected, else memoryStore), so callers never know which.
+// The memory store is per process: with several instances, cached values and rate counters are not shared.
 async function cacheGet(key) {
   if (useUpstash && redisClient) {
     return redisClient.get(key);

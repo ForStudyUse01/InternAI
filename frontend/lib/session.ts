@@ -10,6 +10,9 @@ type StoredSession = {
   companyAccountType?: string | null;
 };
 
+// The session lives in localStorage so apiRequest and client route guards can read it synchronously. Trade-off: page scripts can read it
+// (unlike an httpOnly cookie), which the strict CSP in middleware.ts mitigates. The role stored here only drives UI routing; the backend
+// re-checks identity and permissions on every API call.
 const AUTH_ROLE_KEY = "internai.auth.role";
 const AUTH_LOGGED_IN_KEY = "internai.auth.logged_in";
 const AUTH_TOKEN_KEY = "internai.auth.token";
@@ -47,6 +50,7 @@ export function setAuthSession(
   else localStorage.removeItem(AUTH_EMAIL_KEY);
   if (options?.companyAccountType) localStorage.setItem(AUTH_COMPANY_ACCOUNT_TYPE_KEY, options.companyAccountType);
   else localStorage.removeItem(AUTH_COMPANY_ACCOUNT_TYPE_KEY);
+  // Same-tab notification for components that mirror auth state: the browser's native 'storage' event only fires in OTHER tabs.
   window.dispatchEvent(new Event("internai-auth-change"));
 }
 
@@ -63,6 +67,7 @@ export function clearAuthSession(): void {
   window.dispatchEvent(new Event("internai-auth-change"));
 }
 
+// Safe to call during server rendering: without `window` it returns the logged-out shape, so server output never depends on browser-only storage.
 export function getAuthSession(): {
   loggedIn: boolean;
   role: AuthRole | null;
@@ -117,6 +122,7 @@ export function getAuthSession(): {
   return { loggedIn, role, token, refreshToken, adminRole, permissions, email, companyAccountType };
 }
 
+// Throwing variant for code paths that cannot work without a logged-in user, instead of making each caller null-check.
 export function requireAuthSession(): StoredSession {
   const session = getAuthSession();
   if (!session.loggedIn || !session.role || !session.token) {

@@ -8,13 +8,16 @@ type SceneProps = {
   className?: string;
   dpr?: [number, number];
   /** "demand" only re-renders when invalidate() is called — the caller owns
-   * driving that. Defaults to "always" so existing callers are unaffected. */
-  frameloop?: "always" | "demand";
+   * driving that. "never" stops the loop (off screen). Defaults to "always". */
+  frameloop?: "always" | "demand" | "never";
+  /** No tone mapping, so texture colours show as drawn. */
+  flat?: boolean;
 };
 
-export function Scene({ children, className, dpr = [1, 1.75], frameloop = "always" }: SceneProps) {
+export function Scene({ children, className, dpr = [1, 1.75], frameloop = "always", flat }: SceneProps) {
   return (
     <Canvas
+      flat={flat}
       className={className}
       dpr={dpr}
       frameloop={frameloop}

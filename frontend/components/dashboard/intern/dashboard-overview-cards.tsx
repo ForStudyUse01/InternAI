@@ -23,10 +23,10 @@ export type Readiness = {
 
 const READINESS_STYLES: Record<ReadinessTone, string> = {
   green:
-    "border-[var(--ds-success)]/30 bg-[var(--ds-success-bg)] text-[var(--ds-success)]",
+    "border-[color:color-mix(in_srgb,var(--ds-success)_30%,transparent)] bg-[var(--ds-success-bg)] text-[var(--ds-success)]",
   amber:
-    "border-[var(--ds-warning)]/30 bg-[var(--ds-warning-bg)] text-[var(--ds-warning)]",
-  red: "border-[var(--ds-danger)]/30 bg-[var(--ds-danger-bg)] text-[var(--ds-danger)]"
+    "border-[color:color-mix(in_srgb,var(--ds-warning)_30%,transparent)] bg-[var(--ds-warning-bg)] text-[var(--ds-warning)]",
+  red: "border-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)] bg-[var(--ds-danger-bg)] text-[var(--ds-danger)]"
 };
 
 const READINESS_DOT: Record<ReadinessTone, string> = {
@@ -53,7 +53,7 @@ export function ReadinessBadge({ readiness, className }: { readiness: Readiness;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
         READINESS_STYLES[readiness.tone],
         className
       )}
@@ -86,7 +86,7 @@ function InitialsAvatar({ name }: { name: string }) {
       .join("") || "IN";
 
   return (
-    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--ds-primary)] to-[var(--ds-accent)] text-lg font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] shadow-sm">
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--ds-border)] bg-[var(--ds-surface-raised)] text-sm font-semibold text-[var(--ds-text)]">
       {initials}
     </span>
   );
@@ -115,46 +115,41 @@ export function DashboardHero({
 
   return (
     <ScrollReveal variant="soft-scale" distance={10} once>
-      <motion.div
-        whileHover={{ y: -2 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-        className="rounded-2xl border border-[var(--ds-primary)]/30 bg-gradient-to-br from-[var(--ds-primary)]/10 via-[var(--ds-card)] to-[var(--ds-accent)]/10 p-6 shadow-[0_1px_2px_var(--ds-shadow),0_10px_28px_-14px_var(--ds-shadow)]"
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <InitialsAvatar name={fullName} />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ds-primary-text)]">
-                Welcome back
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ds-text)]">{firstName}</h2>
+      <div className="intern-hero">
+        <div className="intern-hero-who">
+          <InitialsAvatar name={fullName} />
+          <div className="min-w-0">
+            <p className="intern-hero-label">Welcome back</p>
+            <h2 className="intern-hero-name">{firstName}</h2>
+            <p className="ds-caption mt-1">
               {careerTarget ? (
-                <p className="mt-1 text-sm text-[var(--ds-text-secondary)]">
-                  Targeting <span className="font-semibold text-[var(--ds-primary-text)]">{careerTarget}</span> roles
-                </p>
+                <>
+                  Targeting <span className="font-semibold text-[var(--ds-text)]">{careerTarget}</span> roles
+                </>
               ) : (
-                <p className="mt-1 text-sm text-[var(--ds-text-secondary)]">
-                  Here&apos;s your placement readiness snapshot for today.
-                </p>
+                <>Here&apos;s your placement readiness snapshot for today.</>
               )}
-            </div>
+            </p>
           </div>
-          <ReadinessBadge readiness={readiness} className="shrink-0 self-start sm:self-center" />
         </div>
 
-        <div className="mt-5 max-w-sm">
-          <div className="flex items-center justify-between text-xs font-medium text-[var(--ds-muted)]">
-            <span>Profile Completion</span>
-            <span className="font-semibold tabular-nums text-[var(--ds-text)]">{profileCompletion}%</span>
-          </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--ds-surface-raised)]">
+        <div className="intern-hero-stat">
+          <p className="intern-hero-label">Profile Completion</p>
+          <p className="intern-hero-number">{profileCompletion}%</p>
+          <div className="mt-3 h-0.5 overflow-hidden bg-[var(--ds-border)]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[var(--ds-primary)] to-[var(--ds-accent)] transition-all duration-700 ease-out"
+              className="h-full bg-[var(--ds-primary)] transition-all duration-700 ease-out"
               style={{ width: `${profileCompletion}%` }}
             />
           </div>
         </div>
-      </motion.div>
+
+        <div className="intern-hero-stat">
+          <p className="intern-hero-label">Placement readiness</p>
+          <p className="intern-hero-number">{readiness.score}/100</p>
+          <ReadinessBadge readiness={readiness} className="mt-3" />
+        </div>
+      </div>
     </ScrollReveal>
   );
 }

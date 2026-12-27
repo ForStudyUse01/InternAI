@@ -1,32 +1,38 @@
-import { HomepageBackground } from "@/components/home/HomepageBackground";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { StudioHero, StudioWall } from "@/components/home/studio/studio-hero";
 import {
-  HomepageAudience,
-  HomepageCapabilities,
-  HomepageCoachPreview,
-  HomepageFinalCta,
-  HomepageHero,
-  HomepageStoryScroll
-} from "@/components/home/v2/homepage-sections";
+  StudioAudience,
+  StudioCta,
+  StudioRoute,
+  StudioServices,
+  StudioStatement
+} from "@/components/home/studio/studio-sections";
+import { SmoothScroll } from "@/components/landing/SmoothScroll";
+import { BrandVideoBand } from "@/components/landing/StoryScroll/BrandVideoBand";
 import "./homepage.css";
-import "./homepage-story.css";
 
 export default function HomePage() {
   return (
-    <main id="main-content" tabIndex={-1} className="internai-home min-h-screen overflow-x-clip focus:outline-none">
-      <HomepageBackground />
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="internai-home min-h-screen overflow-x-clip focus:outline-none"
+    >
+      <SmoothScroll />
 
       <div className="internai-home-content">
         <Navbar theme="dark" />
 
         <div className="hp-main">
-          <HomepageHero />
-          <HomepageStoryScroll />
-          <HomepageCapabilities />
-          <HomepageCoachPreview />
-          <HomepageAudience />
-          <HomepageFinalCta />
+          <StudioHero />
+          <StudioWall />
+          <StudioStatement />
+          <StudioServices />
+          <StudioRoute />
+          <StudioAudience />
+          <BrandVideoBand />
+          <StudioCta />
         </div>
 
         <Footer theme="dark" />

@@ -652,6 +652,8 @@ function buildSkillIntelligence(parsed, profile, targetRoleKey = "full_stack_dev
 }
 
 function buildCompositeScores(dimensions, textAnalysis, quality) {
+  // Overall = weighted sum of the dimension scores (weights come from DIMENSION_WEIGHTS and add up to 1).
+  // ATS, technical and recruiter-readiness below are blends of those same dimensions, not independent measurements.
   const weighted = dimensions.reduce((sum, dim) => sum + dim.score * dim.weight, 0);
   const overall = clampScore(weighted);
 
@@ -757,6 +759,7 @@ function computeResumeIntelligenceV2({
   const parsed = sanitizeParsed(profile?.resume?.parsed || {});
   const quality = qualityReport(parsed);
 
+  // No text means nothing to score: return an all-zero result that prompts for an upload instead of scoring an empty resume.
   if (!text) {
     return {
       intelligenceVersion: "v2",
@@ -782,6 +785,8 @@ function computeResumeIntelligenceV2({
     };
   }
 
+  // Flow: sanitized parse -> skill intelligence -> seven weighted dimensions -> composite scores and explanation.
+  // The same skill intelligence feeds both the Technical Skills dimension and the skill-gap UI, so the two can never disagree.
   const skillIntelligence = buildSkillIntelligence(parsed, profile, targetRoleKey, internshipContext);
 
   const dimensions = [
@@ -798,6 +803,7 @@ function computeResumeIntelligenceV2({
   const narrative = buildStrengthsWeaknesses(dimensions, skillIntelligence, textAnalysis);
   const scoreExplanation = buildScoreExplanation(dimensions);
 
+  // A low-confidence parse scales the score down instead of reporting a confident number built on a bad extraction.
   let overallScore = compositeScores.overall;
   if (!quality.isReliable) {
     overallScore = clampScore(overallScore * quality.confidence);

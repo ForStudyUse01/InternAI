@@ -49,7 +49,7 @@ export function HiringManagerInsightsPanel({ evaluation, className }: HiringMana
         ))}
       </div>
 
-      <div className="mt-4 rounded-lg border border-[var(--ds-success)]/30 bg-[var(--ds-success-bg)] px-3.5 py-3">
+      <div className="mt-4 rounded-lg border border-[color:color-mix(in_srgb,var(--ds-success)_30%,transparent)] bg-[var(--ds-success-bg)] px-3.5 py-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ds-success)]">
           Strengths
         </p>

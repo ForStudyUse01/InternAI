@@ -25,7 +25,7 @@ const AiMatchInsightModal = dynamic(() => import("./ai-match-insight-modal").the
 });
 import { CompanyDashboardItemCard } from "./company-dashboard-layout";
 import { CandidateCompareToggle } from "./candidate-compare-toggle";
-import { initialsFirstLast as initialsFor, gradientForName as gradientFor } from "@/components/dashboard/shared/avatar-initials";
+import { initialsFirstLast as initialsFor, toneForName } from "@/components/dashboard/shared/avatar-initials";
 
 const STATUS_LABEL: Record<string, string> = {
   applied: "Applied",
@@ -105,7 +105,7 @@ export function HrCandidateMatchCard({
   const statusStage = application ? normalizeToFlowStage(application.status) : null;
   const showRecommendationBadge = !isRejectionLanguage(ranked.evaluation.recommendationLevel);
 
-  const gradient = gradientFor(candidateName);
+  const tone = toneForName(candidateName);
 
   return (
     <CompanyDashboardItemCard highlighted={isRecommended} className="group !h-auto w-full overflow-hidden p-0">
@@ -121,8 +121,8 @@ export function HrCandidateMatchCard({
         >
           <span
             className={cn(
-              "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-[var(--ds-on-primary)] shadow-soft",
-              gradient
+              "flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+              tone
             )}
           >
             {initialsFor(candidateName)}

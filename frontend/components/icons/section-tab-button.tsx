@@ -18,7 +18,7 @@ export function SectionTabButton({ label, active, icon, onClick }: SectionTabBut
       className={cn(
         "inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
         active
-          ? "bg-[var(--ds-primary)]/10 font-semibold text-[var(--ds-primary-text)]"
+          ? "bg-[color:color-mix(in_srgb,var(--ds-primary)_10%,transparent)] font-semibold text-[var(--ds-primary-text)]"
           : "text-[var(--ds-muted)] hover:bg-[var(--ds-hover)] hover:text-[var(--ds-text)]"
       )}
     >

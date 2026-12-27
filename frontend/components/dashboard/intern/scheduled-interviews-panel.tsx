@@ -60,6 +60,7 @@ export function ScheduledInterviewsPanel({
         title="Scheduled Interviews"
         subtitle="Track every upcoming and active interview in one place."
         titleIcon={CalendarDays}
+        hideTitle={!compact}
       >
         {compact ? (
           <div className="mb-3 flex justify-end">

@@ -292,7 +292,7 @@ export function AptitudeExamView({
       )}
     >
       {!examEnabled ? (
-        <div role="alert" className="absolute inset-0 z-20 flex items-center justify-center bg-[var(--ds-card)]/90">
+        <div role="alert" className="absolute inset-0 z-20 flex items-center justify-center bg-[color:color-mix(in_srgb,var(--ds-card)_90%,transparent)]">
           <p className="text-sm font-medium text-[var(--ds-text-secondary)]">Fullscreen required to continue</p>
         </div>
       ) : null}

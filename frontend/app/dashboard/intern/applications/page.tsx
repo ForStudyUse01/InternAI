@@ -2,11 +2,11 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "@/components/ui/external-link";
 import { extractInterviewRoomIdFromLink } from "@/lib/interview-portal";
 import { canJoinInterviewRoom, resolveInterviewDisplayStatus } from "@/lib/interview-workflow";
-import { SectionPanel } from "@/components/dashboard/shared/section-panel";
 import { shouldBlockPageContent } from "@/lib/instant-load";
 import {
   Application,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/intern-portal";
 import { SkillChips } from "@/components/dashboard/shared/skill-chips";
 import { ApplicationPipelineStepper } from "@/components/dashboard/intern/application-pipeline-stepper";
+import { ApplicationCard } from "@/components/dashboard/intern/application-card";
 import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { useToast } from "@/components/ui/toast";
 import { ReportDownloadButton } from "@/components/reports/report-download-button";
@@ -77,7 +78,7 @@ export default function InternApplicationsPage() {
           />
 
           {shouldBlockPageContent(applications) && loading && <SkeletonList rows={3} />}
-          {error && <div className="rounded-xl border border-[var(--ds-danger)]/30 bg-[var(--ds-danger-bg)] p-4 text-sm text-[var(--ds-danger)]">{error}</div>}
+          {error && <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)] bg-[var(--ds-danger-bg)] p-4 text-sm text-[var(--ds-danger)]">{error}</div>}
 
           {!loading && !error && applications.length === 0 && (
             <BrandedEmptyState preset={BRANDED_EMPTY_STATES.applications} presetKey="applications" />
@@ -86,64 +87,45 @@ export default function InternApplicationsPage() {
           {applications.length > 0 && (
             <div className="space-y-4">
               {applications.map((app) => (
-                <SectionPanel
+                <ApplicationCard
                   key={app._id}
-                  title={app.internship?.role || "Internship"}
-                  subtitle={`${app.internship?.company?.companyName || "Company"}${app.internship?.location ? ` - ${app.internship.location}` : ""}`}
+                  app={app}
+                  fields={[
+                    { label: "Current Status", value: <StatusBadge status={app.status} /> },
+                    { label: "Applied On", value: app.appliedAt ? new Date(app.appliedAt).toLocaleDateString() : "-" },
+                    { label: "Relevance Score", value: `${app.relevanceScore ?? app.matchScore ?? 0}%` },
+                    { label: "Work Mode / Location", value: app.internship?.location || "Not specified" }
+                  ]}
                 >
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="surface-subtle px-3 py-2.5">
-                      <p className="text-xs uppercase tracking-[0.14em] text-[var(--ds-muted)]">Current Status</p>
-                      <div className="mt-1">
-                        <StatusBadge status={app.status} />
-                      </div>
-                    </div>
-                    <div className="surface-subtle px-3 py-2.5">
-                      <p className="text-xs uppercase tracking-[0.14em] text-[var(--ds-muted)]">Applied On</p>
-                      <p className="mt-1 text-sm font-semibold text-[var(--ds-text)]">{app.appliedAt ? new Date(app.appliedAt).toLocaleDateString() : "-"}</p>
-                    </div>
-                    <div className="surface-subtle px-3 py-2.5">
-                      <p className="text-xs uppercase tracking-[0.14em] text-[var(--ds-muted)]">Relevance Score</p>
-                      <p className="mt-1 text-sm font-semibold text-[var(--ds-text)]">{app.relevanceScore ?? app.matchScore ?? 0}%</p>
-                    </div>
-                    <div className="surface-subtle px-3 py-2.5">
-                      <p className="text-xs uppercase tracking-[0.14em] text-[var(--ds-muted)]">Work Mode / Location</p>
-                      <p className="mt-1 text-sm font-semibold text-[var(--ds-text)]">{app.internship?.location || "Not specified"}</p>
-                    </div>
-                  </div>
-                  <div className="mt-4">
-                    <ApplicationPipelineStepper status={app.status} compact />
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button type="button" size="sm" variant="secondary" onClick={() => setSelectedApplication(app)}>
-                      View Details
+                  <Button type="button" size="sm" variant="secondary" onClick={() => setSelectedApplication(app)}>
+                    View Details
+                  </Button>
+                  {!WITHDRAW_BLOCKED.has(app.status) && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={async () => {
+                        try {
+                          await withdrawApplication(app._id);
+                          const refreshed = await fetchInternApplications(true);
+                          setApplications(refreshed);
+                          pushToast({ variant: "success", title: "Application withdrawn" });
+                        } catch (err) {
+                          pushToast({ variant: "error", title: "Withdraw failed", message: (err as Error).message });
+                        }
+                      }}
+                    >
+                      Withdraw
                     </Button>
-                    {!WITHDRAW_BLOCKED.has(app.status) && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={async () => {
-                          try {
-                            await withdrawApplication(app._id);
-                            const refreshed = await fetchInternApplications(true);
-                            setApplications(refreshed);
-                            pushToast({ variant: "success", title: "Application withdrawn" });
-                          } catch (err) {
-                            pushToast({ variant: "error", title: "Withdraw failed", message: (err as Error).message });
-                          }
-                        }}
-                      >
-                        Withdraw
-                      </Button>
-                    )}
-                  </div>
-                </SectionPanel>
+                  )}
+                </ApplicationCard>
               ))}
             </div>
           )}
         </div>
-        {selectedApplication && (
+        {/* Portal: the content wrapper is its own stacking context, so the sidebar would paint over the modal. */}
+        {selectedApplication && createPortal(
           <div className="fixed inset-0 z-[1000] bg-slate-950/45 p-4" onClick={() => setSelectedApplication(null)}>
             <div className="mx-auto mt-8 max-h-[88vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--ds-border)] bg-[var(--ds-modal)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between border-b border-[var(--ds-border)] px-5 py-4">
@@ -255,7 +237,8 @@ export default function InternApplicationsPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
     </>
   );

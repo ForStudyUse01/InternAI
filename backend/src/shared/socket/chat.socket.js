@@ -39,6 +39,8 @@ async function emitUnreadToCompanyUsers(companyId, excludeUserId) {
   }
 }
 
+// Boots only when chat or interview rooms are enabled by feature flags. One Socket.IO server serves both features:
+// interview.socket.js attaches its handlers to this same instance through getChatIo().
 function initChatSocket(server) {
   if (!isEnabled("ENABLE_CHAT") && !isEnabled("ENABLE_INTERVIEW_ROOMS")) {
     return null;
@@ -46,11 +48,14 @@ function initChatSocket(server) {
 
   io = new Server(server, {
     cors: {
+      // Reflects any origin. Safe here because the handshake below requires a valid JWT and no cookie is used for socket authentication.
       origin: true,
       credentials: true
     }
   });
 
+  // Handshake authentication: the JWT arrives in socket.handshake.auth.token. The user is re-loaded from the database so deactivated
+  // accounts cannot connect, and only intern and company roles are allowed (admins do not chat).
   io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth?.token;
@@ -79,12 +84,14 @@ function initChatSocket(server) {
   });
 
   io.on("connection", (socket) => {
+    // Personal room: lets the server push unread counts and message status to a user on every tab/device without tracking socket ids.
     socket.join(`user:${socket.user._id}`);
 
     if (!isEnabled("ENABLE_CHAT")) {
       return;
     }
 
+    // Room membership decides which events a socket receives, so joining a conversation room is authorisation-checked (canAccessConversation).
     socket.on("conversation:join", async ({ conversationId }, callback) => {
       try {
         const ChatConversation = require("../../models/ChatConversation");
@@ -101,6 +108,8 @@ function initChatSocket(server) {
       }
     });
 
+    // Persist first through chat.service (which validates access), then fan out: update unread counters on both sides and mark the message delivered
+    // when the recipient can be reached. Failures go back through the ack callback instead of throwing.
     socket.on("message:send", async ({ conversationId, body }, callback) => {
       try {
         const service = getChatService();

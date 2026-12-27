@@ -162,7 +162,7 @@ export function LearningCoursesModule({ profile }: Props) {
   return (
     <div className="space-y-6" onClick={refreshSaved}>
       {/* ── Tabs ── */}
-      <div className="flex items-center gap-1 rounded-xl border border-[var(--ds-border)] bg-[var(--ds-surface)] p-1 w-fit">
+      <div className="flex items-center gap-1 rounded-xl border border-[var(--ds-border)] bg-[var(--ds-surface-raised)] p-1 w-fit">
         {(["all", "saved"] as Tab[]).map((t) => (
           <button
             key={t}
@@ -171,7 +171,7 @@ export function LearningCoursesModule({ profile }: Props) {
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-medium transition",
               tab === t
-                ? "bg-[var(--ds-card)] shadow-sm text-[var(--ds-text)]"
+                ? "bg-[var(--ds-selected)] shadow-[var(--ds-elev)] text-[var(--ds-text)]"
                 : "text-[var(--ds-muted)] hover:text-[var(--ds-text)]"
             )}
           >

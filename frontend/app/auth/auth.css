@@ -1,0 +1,174 @@
+/* Sign-in and sign-up pages: a role panel beside a flat form. Colours come from the app
+   tokens, so light, dark and the ten theme colours all apply. */
+
+.auth-stage {
+  display: grid;
+  min-height: calc(100svh - 4rem);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.auth-aside {
+  display: none;
+}
+
+.auth-form {
+  width: 100%;
+  max-width: 33rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vh, 4rem) 1.25rem 4rem;
+}
+
+@media (min-width: 1024px) {
+  .auth-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .auth-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    overflow: hidden;
+    padding: clamp(3rem, 8vh, 5.5rem) 3vw 0;
+    border-right: 1px solid var(--ds-border);
+    /* The same thin vertical rules as the home page. */
+    background-color: var(--ds-surface);
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(12.5vw - 1px),
+      color-mix(in srgb, var(--ds-text) 6%, transparent) calc(12.5vw - 1px) 12.5vw
+    );
+  }
+
+  .auth-form {
+    align-self: center;
+  }
+}
+
+.auth-label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ds-muted);
+}
+
+.auth-aside > .auth-label::before {
+  content: "[ ";
+}
+
+.auth-aside > .auth-label::after {
+  content: " ]";
+}
+
+.auth-headline {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 4.2vw, 4.25rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  color: var(--ds-text);
+}
+
+.auth-points {
+  max-width: 30rem;
+}
+
+.auth-points li {
+  display: flex;
+  gap: 1.25rem;
+  align-items: baseline;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--ds-border);
+  color: var(--ds-text-secondary);
+}
+
+/* A real screen of the product, tipped back and running off the bottom edge. */
+.auth-screen {
+  flex: 1;
+  min-height: 14rem;
+  margin-top: 0.5rem;
+  perspective: 1400px;
+}
+
+.auth-screen img {
+  width: 108%;
+  height: auto;
+  border: 1px solid var(--ds-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 40px 80px -50px color-mix(in srgb, var(--ds-primary) 70%, transparent);
+  transform: rotateX(9deg) rotateY(-9deg);
+  transform-origin: 50% 0;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auth-screen:hover img {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-screen img {
+    transition: none;
+  }
+}
+
+/* —— The form itself —— */
+.internai-platform .auth-form .ds-card {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  transform: none;
+}
+
+.internai-platform .auth-form h1 {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+}
+
+.auth-form .auth-brand {
+  align-items: flex-start;
+}
+
+/* Signup / Login: two plain tabs on a rule, the current one underlined in the theme colour. */
+.auth-form .auth-tabs {
+  border-radius: 0;
+  border-bottom: 1px solid var(--ds-border);
+  background: transparent;
+  padding: 0;
+}
+
+.auth-form .auth-tabs button {
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.75rem;
+}
+
+.auth-form .auth-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--ds-primary);
+  color: var(--ds-text);
+}
+
+.auth-form .ds-input {
+  min-height: 2.9rem;
+}
+
+.auth-form button[type="submit"] {
+  height: 3.1rem;
+}
+
+@media (min-width: 640px) {
+  /* Signup fields sit in pairs; the first field, OTP box, notes and buttons take the full row. */
+  .auth-form .auth-signup {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .auth-form .auth-signup > :not(label),
+  .auth-form .auth-signup > label:first-child {
+    grid-column: 1 / -1;
+  }
+}

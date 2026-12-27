@@ -1213,6 +1213,7 @@ export function CompanyDashboardPage({ view }: { view: CompanyDashboardView }) {
         return (
           <div className={companyDashboardStyles.pageStack}>
             <CompanyDashboardPageIntro
+              eyebrow="Schedule & Inbox"
               title="Interviews"
               subtitle="Coordinate interview rounds, track statuses, and keep candidates moving through the pipeline."
             />
@@ -1231,6 +1232,7 @@ export function CompanyDashboardPage({ view }: { view: CompanyDashboardView }) {
         return (
           <div className={companyDashboardStyles.pageStack}>
             <CompanyDashboardPageIntro
+              eyebrow="Schedule & Inbox"
               title="Calendar"
               subtitle="Every scheduled interview across your pipeline, at a glance."
             />
@@ -1242,6 +1244,7 @@ export function CompanyDashboardPage({ view }: { view: CompanyDashboardView }) {
         return (
           <div className={companyDashboardStyles.pageStack}>
             <CompanyDashboardPageIntro
+              eyebrow="Matching"
               title="AI Matched Candidates"
               subtitle="Full AI-ranked shortlist with explainable insights and one-click interview scheduling."
             />

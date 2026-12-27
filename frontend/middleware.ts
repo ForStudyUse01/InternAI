@@ -18,6 +18,8 @@ function resolveApiOrigins(): { httpOrigin: string; wsOrigin: string } {
 
 const { httpOrigin, wsOrigin } = resolveApiOrigins();
 
+// Runs for every page request: creates a fresh nonce, builds the Content-Security-Policy around it, and forwards the nonce to server
+// components in the x-nonce request header so Next can tag its own inline scripts.
 export function middleware(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
 

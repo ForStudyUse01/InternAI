@@ -188,7 +188,7 @@ export function TodaysFocusSection({
                 href={item.href}
                 className="flex items-center gap-3 rounded-xl border border-[var(--ds-border)] bg-[var(--ds-surface-raised)] px-4 py-3 text-sm transition-colors hover:border-[var(--ds-border-strong)] hover:bg-[var(--ds-hover)]"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-primary)]/10 text-xs font-bold text-[var(--ds-primary-text)]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color:color-mix(in_srgb,var(--ds-primary)_10%,transparent)] text-xs font-bold text-[var(--ds-primary-text)]">
                   {idx + 1}
                 </span>
                 <span className="min-w-0 flex-1 font-medium text-[var(--ds-text)]">{item.label}</span>
@@ -296,8 +296,8 @@ export function WeeklyProgressSection({
 /* ============================== 4. Priority Roadmap ============================== */
 
 const PRIORITY_STYLES: Record<string, string> = {
-  High: "bg-[var(--ds-danger)]/10 text-[var(--ds-danger)]",
-  Medium: "bg-[var(--ds-warning)]/10 text-[var(--ds-warning)]"
+  High: "bg-[color:color-mix(in_srgb,var(--ds-danger)_10%,transparent)] text-[var(--ds-danger)]",
+  Medium: "bg-[color:color-mix(in_srgb,var(--ds-warning)_10%,transparent)] text-[var(--ds-warning)]"
 };
 
 export function PriorityRoadmapSection({
@@ -402,7 +402,7 @@ export function PlacementReadinessTiersSection({ readiness, loading }: { readine
                   <span
                     className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                      ready ? "bg-[var(--ds-success)]/10 text-[var(--ds-success)]" : "bg-[var(--ds-muted)]/10 text-[var(--ds-muted)]"
+                      ready ? "bg-[color:color-mix(in_srgb,var(--ds-success)_10%,transparent)] text-[var(--ds-success)]" : "bg-[color:color-mix(in_srgb,var(--ds-muted)_10%,transparent)] text-[var(--ds-muted)]"
                     )}
                   >
                     {ready ? "Ready" : "Building"}
@@ -466,14 +466,14 @@ export function AchievementsSection({
               className={cn(
                 "flex flex-col items-center gap-2 rounded-xl border p-4 text-center",
                 badge.done
-                  ? "border-[var(--ds-success)]/30 bg-[var(--ds-success)]/5"
+                  ? "border-[color:color-mix(in_srgb,var(--ds-success)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--ds-success)_5%,transparent)]"
                   : "border-[var(--ds-border)] bg-[var(--ds-surface-raised)] opacity-60"
               )}
             >
               <span
                 className={cn(
                   "flex h-10 w-10 items-center justify-center rounded-full",
-                  badge.done ? "bg-[var(--ds-success)]/15 text-[var(--ds-success)]" : "bg-[var(--ds-surface)] text-[var(--ds-muted)]"
+                  badge.done ? "bg-[color:color-mix(in_srgb,var(--ds-success)_15%,transparent)] text-[var(--ds-success)]" : "bg-[var(--ds-surface)] text-[var(--ds-muted)]"
                 )}
               >
                 <AppIcon icon={badge.done ? badge.icon : Circle} size="sm" className="text-current" />

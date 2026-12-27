@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
+// Cap that keeps the side-by-side workspace readable (it lays out at most four columns); toggle() ignores additions beyond it.
 export const MAX_COMPARE_CANDIDATES = 4;
 
 type CandidateCompareContextValue = {

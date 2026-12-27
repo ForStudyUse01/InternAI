@@ -16,17 +16,18 @@ export function initialsFirstLast(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-const AVATAR_GRADIENTS = [
-  "from-[var(--ds-chart-1)] to-[var(--ds-chart-2)]",
-  "from-[var(--ds-chart-3)] to-[var(--ds-chart-4)]",
-  "from-[var(--ds-chart-5)] to-[var(--ds-chart-6)]",
-  "from-[var(--ds-chart-2)] to-[var(--ds-chart-4)]",
-  "from-[var(--ds-chart-1)] to-[var(--ds-chart-6)]",
-  "from-[var(--ds-chart-3)] to-[var(--ds-chart-5)]"
+// Literal class names: Tailwind only generates classes it can read in the source.
+const AVATAR_TONES = [
+  "bg-[color:color-mix(in_srgb,var(--ds-chart-1)_18%,var(--ds-surface))] text-[var(--ds-text)]",
+  "bg-[color:color-mix(in_srgb,var(--ds-chart-2)_18%,var(--ds-surface))] text-[var(--ds-text)]",
+  "bg-[color:color-mix(in_srgb,var(--ds-chart-3)_18%,var(--ds-surface))] text-[var(--ds-text)]",
+  "bg-[color:color-mix(in_srgb,var(--ds-chart-4)_18%,var(--ds-surface))] text-[var(--ds-text)]",
+  "bg-[color:color-mix(in_srgb,var(--ds-chart-5)_18%,var(--ds-surface))] text-[var(--ds-text)]",
+  "bg-[color:color-mix(in_srgb,var(--ds-chart-6)_18%,var(--ds-surface))] text-[var(--ds-text)]"
 ];
 
-export function gradientForName(name: string): string {
+export function toneForName(name: string): string {
   let hash = 0;
   for (let i = 0; i < name.length; i += 1) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
+  return AVATAR_TONES[hash % AVATAR_TONES.length];
 }

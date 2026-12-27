@@ -12,7 +12,7 @@ type AiMatchInsightPanelProps = {
 export function AiMatchInsightPanel({ explanation, evaluation }: AiMatchInsightPanelProps) {
   if (!explanation.sufficient) {
     return (
-      <div role="status" className="rounded-lg border border-[var(--ds-warning)]/40 bg-[var(--ds-warning-bg)] px-3.5 py-2.5 text-sm text-[var(--ds-warning)]">
+      <div role="status" className="rounded-lg border border-[color:color-mix(in_srgb,var(--ds-warning)_40%,transparent)] bg-[var(--ds-warning-bg)] px-3.5 py-2.5 text-sm text-[var(--ds-warning)]">
         Insufficient data for AI analysis.
       </div>
     );
@@ -52,7 +52,7 @@ export function AiMatchInsightPanel({ explanation, evaluation }: AiMatchInsightP
             </p>
           ) : null}
 
-          <div className="rounded-lg border border-[var(--ds-success)]/30 bg-[var(--ds-success-bg)] px-3.5 py-3">
+          <div className="rounded-lg border border-[color:color-mix(in_srgb,var(--ds-success)_30%,transparent)] bg-[var(--ds-success-bg)] px-3.5 py-3">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ds-success)]">
               Strengths
             </p>

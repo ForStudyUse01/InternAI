@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures/roles.fixture";
 import { DashboardShellPage } from "../pages/shared/dashboard-shell.page";
 
@@ -13,13 +14,24 @@ import { DashboardShellPage } from "../pages/shared/dashboard-shell.page";
 // responsive.spec.ts. Collapse-toggle and mobile-drawer tests that flip
 // shared localStorage/session state revert it before the test ends.
 
+// Intern links live in folding sections; only the current page's section starts open.
+async function openSections(page: Page) {
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  await expect(nav.locator("button[aria-expanded]")).toHaveCount(6);
+  const closed = nav.locator('button[aria-expanded="false"]');
+  while (await closed.count()) {
+    await closed.first().click();
+  }
+  await expect(closed).toHaveCount(0);
+  return nav;
+}
+
 test.describe("Sidebar: navigation", () => {
-  test("every intern sidebar item (including inside the collapsible section) navigates to a working page", async ({
+  test("every intern sidebar item (including inside the folding sections) navigates to a working page", async ({
     internPage
   }) => {
     await internPage.goto("/dashboard/intern");
-    await internPage.getByRole("button", { name: "My Profile" }).click();
-    const nav = internPage.getByRole("navigation", { name: "Primary" });
+    const nav = await openSections(internPage);
     const hrefs = await nav.getByRole("link").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
     expect(hrefs.length).toBeGreaterThan(15);
 
@@ -35,6 +47,7 @@ test.describe("Sidebar: navigation", () => {
     await internPage.goto("/dashboard/intern");
     await internPage.getByRole("link", { name: "Placement Hub", exact: true }).click();
     await expect(internPage).toHaveURL(/\/dashboard\/intern\/placement-hub$/);
+    await internPage.getByRole("button", { name: "Find Internships" }).click();
     await internPage.getByRole("link", { name: "Search Internships", exact: true }).click();
     await expect(internPage).toHaveURL(/\/dashboard\/intern\/internships\/search$/);
 
@@ -116,6 +129,7 @@ test.describe("Sidebar: active state", () => {
       "aria-current",
       "page"
     );
+    await internPage.getByRole("button", { name: "Applications", exact: true }).click();
     await internPage.getByRole("link", { name: "My Applications", exact: true }).click();
     await expect(internPage.getByRole("link", { name: "My Applications", exact: true })).toHaveAttribute(
       "aria-current",
@@ -193,7 +207,7 @@ test.describe("Sidebar: layout and scroll behavior", () => {
   }) => {
     await internPage.setViewportSize({ width: 1280, height: 500 });
     await internPage.goto("/dashboard/intern");
-    const nav = internPage.getByRole("navigation", { name: "Primary" });
+    const nav = await openSections(internPage);
 
     const before = await nav.evaluate((el) => el.scrollTop);
     await nav.evaluate((el) => {

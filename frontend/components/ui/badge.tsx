@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger" | "info" | "emerald" | "purple";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: "border-[var(--ds-border)] bg-[var(--ds-surface-raised)] text-[var(--ds-muted)]",
-  accent: "border-[var(--ds-border-strong)] bg-[var(--ds-surface-raised)] text-[var(--ds-accent)]",
-  success: "border-[var(--ds-success)] bg-[var(--ds-success-bg)] text-[var(--ds-success)]",
-  warning: "border-[var(--ds-warning)] bg-[var(--ds-warning-bg)] text-[var(--ds-warning)]",
-  danger: "border-[var(--ds-danger)] bg-[var(--ds-danger-bg)] text-[var(--ds-danger)]",
-  info: "border-[var(--ds-info)] bg-[var(--ds-info-bg)] text-[var(--ds-info)]",
-  emerald: "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:border-emerald-400/40 dark:bg-emerald-400/10 dark:text-emerald-400",
-  purple: "border-purple-500/40 bg-purple-500/10 text-purple-600 dark:border-purple-400/40 dark:bg-purple-400/10 dark:text-purple-400"
+  neutral: "border-[var(--ds-border)] bg-[var(--ds-surface-raised)] text-[var(--ds-text-secondary)]",
+  accent: "border-[var(--ds-border)] bg-[var(--ds-surface-raised)] text-[var(--ds-accent)]",
+  success: "border-transparent bg-[var(--ds-success-bg)] text-[var(--ds-success)]",
+  warning: "border-transparent bg-[var(--ds-warning-bg)] text-[var(--ds-warning)]",
+  danger: "border-transparent bg-[var(--ds-danger-bg)] text-[var(--ds-danger)]",
+  info: "border-transparent bg-[var(--ds-info-bg)] text-[var(--ds-info)]",
+  emerald: "border-transparent bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-400",
+  purple: "border-transparent bg-purple-500/10 text-purple-700 dark:bg-purple-400/10 dark:text-purple-300"
 };
 
 type BadgeProps = {
@@ -27,7 +27,7 @@ export function Badge({ tone = "neutral", icon, dot, className, children }: Badg
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold leading-none",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium leading-none",
         TONE_CLASSES[tone],
         className
       )}

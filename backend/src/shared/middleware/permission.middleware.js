@@ -1,5 +1,6 @@
 const { sendError } = require("../utils/api-response");
 
+// Fine-grained gate layered on top of roles: the user must hold ALL listed permissions. An empty list adds no restriction.
 function allowPermissions(...permissions) {
   return (req, res, next) => {
     if (!permissions.length) return next();

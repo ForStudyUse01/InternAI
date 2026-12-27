@@ -39,9 +39,17 @@ type MotionState = {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function buildStates(variant: Exclude<RevealVariant, "stagger-children">, distance: number, reducedMotion: boolean): { hidden: MotionState; visible: MotionState } {
-  if (reducedMotion) return { hidden: { opacity: 0 }, visible: { opacity: 1 } };
+/**
+ * Reduced motion changes timing only, never the states: the server cannot know the setting and must
+ * render the same starting styles as the browser. Everything except opacity jumps, so nothing moves.
+ * `delay` is left out for staggered children, whose delay comes from the parent.
+ */
+function revealTransition(reducedMotion: boolean, delay?: number) {
+  const fade = { duration: 0.72, ease: EASE, ...(delay === undefined ? {} : { delay }) };
+  return reducedMotion ? { default: { duration: 0 }, opacity: fade } : fade;
+}
 
+function buildStates(variant: Exclude<RevealVariant, "stagger-children">, distance: number): { hidden: MotionState; visible: MotionState } {
   if (variant === "soft-scale") {
     return { hidden: { opacity: 0, y: 8, scale: 0.992 }, visible: { opacity: 1, y: 0, scale: 1 } };
   }
@@ -118,14 +126,12 @@ export function ScrollReveal({
             className="hp-stagger-item"
             style={{ overflow: "visible" }}
             variants={{
-              hidden: reducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: Math.min(Math.max(distance - 4, 4), 10), scale: 0.996 },
+              hidden: { opacity: 0, y: Math.min(Math.max(distance - 4, 4), 10), scale: 0.996 },
               visible: {
                 opacity: 1,
                 y: 0,
                 scale: 1,
-                transition: { duration: 0.72, ease: EASE }
+                transition: revealTransition(!!reducedMotion)
               }
             }}
           >
@@ -136,7 +142,7 @@ export function ScrollReveal({
     );
   }
 
-  const states = buildStates(variant, distance, !!reducedMotion);
+  const states = buildStates(variant, distance);
 
   return (
     <motion.div
@@ -148,11 +154,7 @@ export function ScrollReveal({
         hidden: states.hidden,
         visible: {
           ...states.visible,
-          transition: {
-            delay,
-            duration: 0.72,
-            ease: EASE
-          }
+          transition: revealTransition(!!reducedMotion, delay)
         }
       }}
     >

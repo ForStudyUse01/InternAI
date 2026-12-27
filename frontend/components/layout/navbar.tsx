@@ -7,6 +7,7 @@ import { LayoutDashboard, LogOut, Menu, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { InternAILogo } from "@/components/brand/internai-logo";
 import { AppIcon } from "@/components/icons/app-icon";
+import { AppearanceToggle } from "@/components/theme/appearance-toggle";
 import { getDashboardPathForRole, getProfilePathForRole } from "@/lib/auth-routes";
 import { logoutAuthSession } from "@/lib/api-client";
 import { useAuthSession } from "@/lib/use-auth-session";
@@ -58,17 +59,17 @@ export function Navbar({ theme = "light" }: NavbarProps) {
 
   const linkClass = (active: boolean) =>
     cn(
-      "rounded-full px-3 py-1.5 text-sm font-semibold transition duration-200",
+      "rounded-lg px-3 py-1.5 text-sm font-medium transition duration-150",
       active
-        ? "bg-[var(--ds-surface-raised)] text-[var(--ds-accent)]"
+        ? "bg-[var(--ds-surface-raised)] text-[var(--ds-text)]"
         : "text-[var(--ds-muted)] hover:bg-[var(--ds-hover)] hover:text-[var(--ds-text)]"
     );
 
   const mobileLinkClass = (active: boolean) =>
     cn(
-      "block rounded-xl px-3 py-2.5 text-sm font-semibold transition",
+      "block rounded-lg px-3 py-2.5 text-sm font-medium transition",
       active
-        ? "bg-[var(--ds-surface-raised)] text-[var(--ds-accent)]"
+        ? "bg-[var(--ds-surface-raised)] text-[var(--ds-text)]"
         : "text-[var(--ds-muted)] hover:bg-[var(--ds-hover)] hover:text-[var(--ds-text)]"
     );
 
@@ -186,6 +187,7 @@ export function Navbar({ theme = "light" }: NavbarProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          <AppearanceToggle className="rounded-lg px-2 py-1" />
           {loggedIn && role && !isHome ? (
             <button
               type="button"

@@ -129,6 +129,7 @@ export function InternResumePanel() {
   // hidden from the student just because its category isn't in this list.
   const categorizedSkillOrder = [
     "programming languages",
+    "core cs",
     "web development",
     "databases",
     "ai / ml",
@@ -137,14 +138,17 @@ export function InternResumePanel() {
     "security",
     "design",
     "testing",
-    "tools & platforms"
+    "tools & platforms",
+    "other"
   ];
 
   function getKeyHighlights(description: string) {
     const text = String(description || "").trim();
     if (!text) return [];
+    // Split on newlines, bullet glyphs and a spaced " - " only: a bare "-"
+    // would cut phone numbers, URLs and words like "end-to-end".
     const parts = text
-      .split(/[\n•\-]+/)
+      .split(/\n+|\s*•\s*|\s+-\s+/)
       .map((item) => item.trim())
       .filter(Boolean)
       .filter((item) => item.length > 20);
@@ -168,7 +172,7 @@ export function InternResumePanel() {
 
   return (
     <div className="dashboard-stack">
-      <SectionPanel title="Resume" subtitle="Upload and manage your resume file.">
+      <SectionPanel title="Resume" subtitle="Upload and manage your resume file." hideTitle>
         {error && <div role="alert" className="mb-3 rounded-lg border border-[var(--ds-danger)] bg-[var(--ds-danger-bg)] px-3 py-2 text-sm text-[var(--ds-danger)]">{error}</div>}
         {message && <div role="status" aria-live="polite" className="mb-3 rounded-lg border border-[var(--ds-success)] bg-[var(--ds-success-bg)] px-3 py-2 text-sm text-[var(--ds-success)]">{message}</div>}
 
@@ -273,7 +277,8 @@ export function InternResumePanel() {
                       return (
                         <div key={`project-${idx}`} className="surface-subtle p-3.5">
                           <p className="text-sm font-semibold text-[var(--ds-text)]">{project.title || `Project ${idx + 1}`}</p>
-                          {shown ? <p className="mt-1 text-xs text-[var(--ds-text-secondary)]">{shown}</p> : null}
+                          {project.tagline ? <p className="text-xs italic text-[var(--ds-text-secondary)]">{project.tagline}</p> : null}
+                          {shown ? <p className="mt-1 whitespace-pre-line text-xs text-[var(--ds-text-secondary)]">{shown}</p> : null}
                           {isLong ? (
                             <button
                               type="button"

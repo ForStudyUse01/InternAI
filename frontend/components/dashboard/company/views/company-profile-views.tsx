@@ -53,7 +53,7 @@ export function CompanyProfileView({ profile, landline }: { profile: CompanyProf
   const verMeta = profile ? VERIFICATION_META[profile.verificationStatus] : null;
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Company Profile" subtitle="Public-facing company information shown to candidates." />
+      <CompanyDashboardPageIntro eyebrow="Company Profile" title="Company Profile" subtitle="Public-facing company information shown to candidates." />
       {!profile ? (
         <Empty text="Company profile not available." />
       ) : (
@@ -147,6 +147,7 @@ export function CompanyProfileEditView({
   return (
     <div className={companyDashboardStyles.pageStack}>
       <CompanyDashboardPageIntro
+        eyebrow="Company Profile"
         title="Edit Company Profile"
         subtitle="Update profile information. Shown publicly to students on your company profile page."
       />
@@ -230,7 +231,7 @@ export function CompanyPersonalProfileView({
 }) {
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Personal Information" subtitle="Your own details as the account holder. Not shown on the company's public profile." />
+      <CompanyDashboardPageIntro eyebrow="Your account" title="Personal Information" subtitle="Your own details as the account holder. Not shown on the company's public profile." />
       {!isCeoOrOwner ? (
         <Empty text="Personal Information is available to CEO / Company Admin only." />
       ) : !personalProfile ? (
@@ -288,7 +289,7 @@ export function CompanyPersonalProfileEditView({
 }: CompanyPersonalProfileEditViewProps) {
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Edit Personal Information" subtitle="Update your own name, contact details, and bio. Kept separate from the company's public profile." />
+      <CompanyDashboardPageIntro eyebrow="Your account" title="Edit Personal Information" subtitle="Update your own name, contact details, and bio. Kept separate from the company's public profile." />
       {!isCeoOrOwner ? (
         <Empty text="Personal Information is available to CEO / Company Admin only." />
       ) : (
@@ -350,7 +351,7 @@ export function CompanyVerificationView({
   ];
   return (
     <div className={cn(companyDashboardStyles.pageStack, "flex min-h-[calc(100dvh-13rem)] flex-col")}>
-      <CompanyDashboardPageIntro title="Verification Status" subtitle="Current verification state of your company account." />
+      <CompanyDashboardPageIntro eyebrow="Company Profile" title="Verification Status" subtitle="Current verification state of your company account." />
       {!profile ? (
         <Empty text="Company profile not available." />
       ) : (

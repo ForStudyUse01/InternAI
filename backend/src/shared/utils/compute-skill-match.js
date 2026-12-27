@@ -13,6 +13,7 @@ function computeSkillMatch(internSkills = [], requiredSkills = [], preferredSkil
   const normalizedRequiredSkills = normalizeSkillList(requiredSkills);
   const normalizedPreferredSkills = normalizeSkillList(preferredSkills);
 
+  // Both sides are canonicalised first ('Node.js' / 'NodeJS' -> 'nodejs'), so matching is exact Set membership on canonical names, not fuzzy string similarity.
   const internSet = new Set(normalizedInternSkills);
 
   const matchedRequiredCanonical = normalizedRequiredSkills.filter((skill) => internSet.has(skill));
@@ -35,6 +36,7 @@ function computeSkillMatch(internSkills = [], requiredSkills = [], preferredSkil
     requiredMatchPercent = 100;
   }
 
+  // Required skills dominate (80%) because they decide eligibility; preferred skills only nudge (20%). With no preferred skills, overall equals the required match.
   const overallScore = preferredMatchPercent === null
     ? requiredMatchPercent
     : Math.round(requiredMatchPercent * 0.8 + preferredMatchPercent * 0.2);

@@ -10,6 +10,8 @@ const uploadLimiter = require("../../../shared/middleware/upload-rate-limit.midd
 const certificationController = require("../../../controllers/certification.controller");
 const portfolioController = require("../../../controllers/portfolio.controller");
 const validateObjectId = require("../../../shared/middleware/validate-object-id.middleware");
+const aiRateLimit = require("../../../shared/middleware/ai-rate-limit.middleware");
+const jobScoutController = require("../controllers/job-scout.controller");
 
 const router = express.Router();
 
@@ -42,6 +44,12 @@ router.patch("/notifications/read-all", notificationController.markAllNotificati
 router.patch("/notifications/:notificationId/read", validateObjectId("notificationId"), notificationController.markNotificationRead);
 router.patch("/applications/:applicationId/withdraw", validateObjectId("applicationId"), internController.withdrawApplication);
 router.post("/report-company", internController.reportCompany);
+
+// LinkedIn job-finder chatbot. Only /message reaches LinkedIn and the model, so only it carries the per-user AI limit.
+router.get("/job-scout", jobScoutController.getMemory);
+router.post("/job-scout/profiles", jobScoutController.saveProfile);
+router.put("/job-scout/active/:profileId", validateObjectId("profileId"), jobScoutController.useProfile);
+router.post("/job-scout/message", aiRateLimit, jobScoutController.handleMessage);
 
 router.get("/certifications", certificationController.listMyCertifications);
 router.post(

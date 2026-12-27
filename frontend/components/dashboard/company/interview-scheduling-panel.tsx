@@ -124,7 +124,7 @@ function DetailItem({
 
 function platformInfo(item: ScheduledInterviewRecord): { label: string; className: string } {
   if (item.mode === "offline") {
-    return { label: "In person", className: "bg-[var(--ds-accent)]/15 text-[var(--ds-accent)]" };
+    return { label: "In person", className: "bg-[color:color-mix(in_srgb,var(--ds-accent)_15%,transparent)] text-[var(--ds-accent)]" };
   }
   const link = String(item.meetingLink || "").toLowerCase();
   if (link.includes("meet.google")) {
@@ -134,7 +134,7 @@ function platformInfo(item: ScheduledInterviewRecord): { label: string; classNam
     return { label: "Zoom", className: "bg-[var(--ds-info-bg)] text-[var(--ds-info)]" };
   }
   if (link.includes("teams.microsoft") || link.includes("teams.live")) {
-    return { label: "Microsoft Teams", className: "bg-[var(--ds-accent)]/15 text-[var(--ds-accent)]" };
+    return { label: "Microsoft Teams", className: "bg-[color:color-mix(in_srgb,var(--ds-accent)_15%,transparent)] text-[var(--ds-accent)]" };
   }
   return { label: "Platform room", className: "bg-[var(--ds-info-bg)] text-[var(--ds-info)]" };
 }
@@ -207,7 +207,7 @@ const InterviewCard = memo(function InterviewCard({
       </div>
 
       {item.rescheduleRequestedByCandidate ? (
-        <p className="flex items-start gap-2 rounded-lg border border-[var(--ds-warning)]/40 bg-[var(--ds-warning-bg)] px-3 py-2 text-xs text-[var(--ds-warning)]">
+        <p className="flex items-start gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--ds-warning)_40%,transparent)] bg-[var(--ds-warning-bg)] px-3 py-2 text-xs text-[var(--ds-warning)]">
           <AppIcon icon={MessageCircleWarning} size="xs" className="mt-0.5 text-[var(--ds-warning)]" />
           <span>
             Candidate requested a reschedule
@@ -363,13 +363,13 @@ function AwaitingCandidateCard({
   return (
     <CompanyDashboardItemCard className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--ds-gradient-from)]/30 to-[var(--ds-gradient-to)]/30 text-sm font-bold text-[var(--ds-primary-text)] ring-2 ring-[var(--ds-border)]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[color:color-mix(in_srgb,var(--ds-gradient-from)_30%,transparent)] to-[color:color-mix(in_srgb,var(--ds-gradient-to)_30%,transparent)] text-sm font-bold text-[var(--ds-primary-text)] ring-2 ring-[var(--ds-border)]">
           {candidateInitials(name)}
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="ds-h3 truncate">{name}</h4>
-            <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--ds-accent)]/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--ds-accent)] ring-1 ring-[var(--ds-accent)]/30">
+            <span className="inline-flex shrink-0 items-center rounded-full bg-[color:color-mix(in_srgb,var(--ds-accent)_15%,transparent)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ds-accent)] ring-1 ring-[color:color-mix(in_srgb,var(--ds-accent)_30%,transparent)]">
               {stageLabel(application.status)}
             </span>
           </div>
@@ -646,7 +646,7 @@ export function InterviewSchedulingPanel({
           </div>
         ) : error ? (
           /* Error + retry */
-          <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-[var(--ds-danger)]/40 bg-[var(--ds-danger-bg)] px-6 py-8 text-center">
+          <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-[color:color-mix(in_srgb,var(--ds-danger)_40%,transparent)] bg-[var(--ds-danger-bg)] px-6 py-8 text-center">
             <AppIcon icon={AlertCircle} size="lg" className="text-[var(--ds-danger)]" />
             <div>
               <p className="text-sm font-semibold text-[var(--ds-danger)]">Couldn&apos;t load interview data</p>
@@ -689,7 +689,7 @@ export function InterviewSchedulingPanel({
                       )}
                     >
                       {label}
-                      <span className={cn("rounded-full px-1.5 text-[10px]", active ? "bg-[var(--ds-on-primary)]/25" : "bg-[var(--ds-surface-raised)]")}>
+                      <span className={cn("rounded-full px-1.5 text-[10px]", active ? "bg-[color:color-mix(in_srgb,var(--ds-on-primary)_25%,transparent)]" : "bg-[var(--ds-surface-raised)]")}>
                         {counts[value]}
                       </span>
                     </button>
@@ -716,7 +716,7 @@ export function InterviewSchedulingPanel({
                     }}
                     placeholder="Search candidate, role, or interviewer…"
                     aria-label="Search scheduled interviews by candidate, role, or interviewer"
-                    className="w-full rounded-lg border border-[var(--ds-border)] bg-[var(--ds-surface)] py-1.5 pl-8 pr-3 text-xs text-[var(--ds-text)] outline-none focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary)]/30"
+                    className="w-full rounded-lg border border-[var(--ds-border)] bg-[var(--ds-surface)] py-1.5 pl-8 pr-3 text-xs text-[var(--ds-text)] outline-none focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)]"
                   />
                 </div>
                 <input
@@ -727,7 +727,7 @@ export function InterviewSchedulingPanel({
                     setPage(1);
                   }}
                   aria-label="From date"
-                  className="rounded-lg border border-[var(--ds-border)] bg-[var(--ds-surface)] px-2 py-1.5 text-xs text-[var(--ds-text)] outline-none focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary)]/30"
+                  className="rounded-lg border border-[var(--ds-border)] bg-[var(--ds-surface)] px-2 py-1.5 text-xs text-[var(--ds-text)] outline-none focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)]"
                 />
                 <span className="text-xs text-[var(--ds-muted)]">to</span>
                 <input
@@ -738,7 +738,7 @@ export function InterviewSchedulingPanel({
                     setPage(1);
                   }}
                   aria-label="To date"
-                  className="rounded-lg border border-[var(--ds-border)] bg-[var(--ds-surface)] px-2 py-1.5 text-xs text-[var(--ds-text)] outline-none focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[var(--ds-primary)]/30"
+                  className="rounded-lg border border-[var(--ds-border)] bg-[var(--ds-surface)] px-2 py-1.5 text-xs text-[var(--ds-text)] outline-none focus:border-[var(--ds-primary)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)]"
                 />
               </div>
             ) : null}

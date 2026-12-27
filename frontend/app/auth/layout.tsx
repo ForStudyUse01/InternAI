@@ -5,6 +5,7 @@ import { AuthSessionRedirect } from "@/components/auth/auth-session-redirect";
 import { PlatformLayout } from "@/components/layout/platform-layout";
 import { usePathname } from "next/navigation";
 import type { AuthRole } from "@/lib/session";
+import "./auth.css";
 
 function AuthLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

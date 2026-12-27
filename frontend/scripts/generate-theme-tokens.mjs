@@ -56,18 +56,6 @@ function ensureContrast(candidate, bg, minRatio = 4.5) {
   return contrastRatio(black, bg) >= contrastRatio(white, bg) ? black : white;
 }
 
-// Composite a translucent surface hex over its backdrop so contrast is measured
-// against what the eye actually sees (surface tokens ship with alpha over bg).
-function composite(hex, bgHex, alpha) {
-  const a = hexToRgb(hex);
-  const b = hexToRgb(bgHex);
-  return rgbToHex({
-    r: a.r * alpha + b.r * (1 - alpha),
-    g: a.g * alpha + b.g * (1 - alpha),
-    b: a.b * alpha + b.b * (1 - alpha)
-  });
-}
-
 // Accessibility (WCAG AA): muted / secondary text tones start as textPrimary mixed
 // toward bg. Subtle text still renders on raised surfaces (lower contrast), so pull
 // the tone back toward textPrimary until it clears 4.5:1 against every backdrop it
@@ -106,42 +94,52 @@ function hexToRgbTriplet(hex) {
   return `${r}, ${g}, ${b}`;
 }
 
+// Premium restraint: near-neutral surfaces carrying a trace of the theme hue,
+// hairline borders, and the theme colour spent only on actions, active
+// navigation, links, focus and progress.
 function buildTokens(palette, mode) {
-  const { primary, neutral, surface: paletteSurface, text, accent } = palette;
+  const { primary, accent } = palette;
   const isDark = mode === "dark";
+  const tint = (base, ratio) => mix(base, primary, ratio);
 
-  const bg = isDark ? mix(primary, "#000000", 0.9) : mix(neutral, "#FFFFFF", 0.25);
-  const surface = isDark ? mix(primary, "#000000", 0.8) : mix(paletteSurface, "#FFFFFF", 0.55);
-  const surfaceHover = isDark ? mix(surface, primary, 0.16) : mix(surface, primary, 0.08);
-  const sidebar = isDark ? mix(primary, "#000000", 0.86) : mix(neutral, "#FFFFFF", 0.08);
-  const navbar = sidebar;
-  const card = surface;
-  const input = isDark ? surface : mix(paletteSurface, "#FFFFFF", 0.35);
-  const modal = isDark ? mix(surface, "#FFFFFF", 0.05) : mix(surface, "#FFFFFF", 0.3);
-  const border = isDark ? mix(surface, "#FFFFFF", 0.16) : mix(surface, text, 0.16);
-  const scrollbar = isDark ? mix(border, "#FFFFFF", 0.25) : mix(border, text, 0.2);
+  // "Midnight Black" is true black after dark; the other themes sit on a lifted charcoal.
+  const black = isDark && palette.id === "midnight";
+  const bg = black ? "#000000" : isDark ? tint("#0A0B0D", 0.025) : tint("#F7F8FA", 0.012);
+  const surface = black ? "#0A0A0B" : isDark ? tint("#121316", 0.03) : "#FFFFFF";
+  const raised = black ? "#111113" : isDark ? tint("#181A1F", 0.035) : tint("#F3F4F6", 0.02);
+  const surfaceHover = black ? "#18181B" : isDark ? tint("#1F2127", 0.045) : tint("#EFF0F3", 0.03);
+  // The chosen pill in a segmented control sits one step above its track.
+  const selected = black ? "#212125" : isDark ? tint("#272A31", 0.06) : "#FFFFFF";
+  const modal = black ? "#0F0F11" : isDark ? tint("#17181C", 0.035) : "#FFFFFF";
+  const border = isDark ? tint("#24262C", 0.06) : tint("#E6E8EC", 0.035);
+  // Input outlines need 3:1 against what they sit on (WCAG 1.4.11).
+  const borderStrong = accessibleHueOnSurfaces(tint(isDark ? "#60646D" : "#8A9099", 0.08), [surface, bg], 3);
+  const scrollbar = mix(border, borderStrong, 0.45);
 
-  const textPrimaryRaw = isDark ? mix(neutral, "#FFFFFF", 0.88) : text;
-  const textPrimary = ensureContrast(textPrimaryRaw, bg, 4.5);
-  // Backdrops subtle text renders on, composited to their real (post-alpha) color.
-  const subtleBackdrops = [
-    bg,
-    composite(surface, bg, isDark ? 0.92 : 1),
-    composite(surfaceHover, bg, isDark ? 0.96 : 1)
-  ];
-  const textSecondary = accessibleSubtleTone(textPrimary, bg, subtleBackdrops, isDark ? 0.28 : 0.32);
-  const muted = accessibleSubtleTone(textPrimary, bg, subtleBackdrops, isDark ? 0.48 : 0.5);
+  const textPrimary = ensureContrast(isDark ? "#F4F5F7" : tint("#121419", 0.08), bg, 4.5);
+  const subtleBackdrops = [bg, surface, raised, surfaceHover, selected];
+  const textSecondary = accessibleSubtleTone(textPrimary, bg, subtleBackdrops, 0.2);
+  const muted = accessibleSubtleTone(textPrimary, bg, subtleBackdrops, 0.4);
 
-  const primaryHover = isDark ? mix(primary, "#FFFFFF", 0.16) : mix(primary, "#000000", 0.14);
-  const secondary = mix(primary, accent, 0.5);
-  const onPrimary = ensureContrast("#FFFFFF", primary, 4.5);
-  const onAccent = ensureContrast("#FFFFFF", accent, 4.5);
-  const primaryText = accessibleHueOnSurfaces(primary, subtleBackdrops, 4.5);
+  // A white ("modern", light) or black ("midnight", dark) primary would vanish
+  // on the surface, so those two fall back to ink.
+  const reads = (min) => Math.min(contrastRatio(primary, surface), contrastRatio(primary, bg)) >= min;
+  const fill = !reads(1.6) ? textPrimary : isDark ? accessibleHueOnSurfaces(primary, [surface, bg], 3) : primary;
+  const primaryHover = mix(fill, isDark ? "#FFFFFF" : "#000000", 0.12);
+  const onPrimary = ensureContrast("#FFFFFF", fill, 4.5);
+  const primaryText = accessibleHueOnSurfaces(fill, subtleBackdrops, 4.5);
 
-  const successBase = isDark ? "#4ADE80" : "#15803D";
-  const warningBase = isDark ? "#FBBF24" : "#B45309";
-  const dangerBase = isDark ? "#F87171" : "#B91C1C";
-  const infoBase = isDark ? "#38BDF8" : "#0369A1";
+  // One visible hue per theme: "accent" text follows the primary, so screens
+  // never show two competing colours. The palette's own accent stays for charts.
+  const accentInk = primaryText;
+  const chartAccent = accessibleHueOnSurfaces(accent, [surface], 3);
+  const secondary = mix(fill, accentInk, 0.5);
+  const onAccent = ensureContrast("#FFFFFF", accentInk, 4.5);
+
+  const successBase = isDark ? "#3DD68C" : "#067647";
+  const warningBase = isDark ? "#F5B544" : "#A8480A";
+  const dangerBase = isDark ? "#F97E76" : "#B42318";
+  const infoBase = isDark ? "#5CB6F8" : "#175CD3";
   // Text color for solid status-colored surfaces (e.g. a filled danger button).
   // successBase/warningBase/infoBase skew light even in dark mode, so white
   // text on them fails contrast — mirror onPrimary/onAccent's black-or-white fallback.
@@ -149,63 +147,60 @@ function buildTokens(palette, mode) {
   const onWarning = ensureContrast("#FFFFFF", warningBase, 4.5);
   const onDanger = ensureContrast("#FFFFFF", dangerBase, 4.5);
   const onInfo = ensureContrast("#FFFFFF", infoBase, 4.5);
-
-  const shadow = isDark ? "rgba(0, 0, 0, 0.45)" : "rgba(15, 23, 42, 0.1)";
-  const glass = isDark ? `rgba(${hexToRgbTriplet(surface)}, 0.6)` : `rgba(${hexToRgbTriplet(surface)}, 0.65)`;
-  const focusRing = `rgba(${hexToRgbTriplet(accent)}, 0.5)`;
-  const selection = `rgba(${hexToRgbTriplet(accent)}, 0.28)`;
+  const statusBg = (hex) => `rgba(${hexToRgbTriplet(hex)}, ${isDark ? 0.13 : 0.08})`;
 
   return {
     "ds-bg": bg,
     "ds-deep": bg,
-    "ds-surface": `rgba(${hexToRgbTriplet(surface)}, ${isDark ? 0.92 : 1})`,
-    "ds-surface-raised": `rgba(${hexToRgbTriplet(surfaceHover)}, ${isDark ? 0.96 : 1})`,
+    "ds-surface": surface,
+    "ds-surface-raised": raised,
     "ds-surface-hover": surfaceHover,
-    "ds-sidebar": sidebar,
-    "ds-navbar": navbar,
-    "ds-card": card,
-    "ds-input": input,
+    "ds-selected": selected,
+    "ds-sidebar": surface,
+    "ds-navbar": surface,
+    "ds-card": surface,
+    "ds-input": surface,
     "ds-modal": modal,
-    "ds-border": isDark ? border : mix(border, "#000000", 0.02),
-    "ds-border-strong": isDark ? mix(border, "#FFFFFF", 0.3) : mix(border, "#000000", 0.18),
+    "ds-border": border,
+    "ds-border-strong": borderStrong,
     "ds-scrollbar": scrollbar,
     "ds-text": textPrimary,
     "ds-text-secondary": textSecondary,
     "ds-muted": muted,
-    "ds-primary": primary,
+    "ds-primary": fill,
     "ds-primary-hover": primaryHover,
     "ds-on-primary": onPrimary,
     "ds-primary-text": primaryText,
     "ds-secondary": secondary,
-    "ds-accent": accent,
+    "ds-accent": accentInk,
     "ds-on-accent": onAccent,
     "ds-success": successBase,
-    "ds-success-bg": isDark ? "rgba(74, 222, 128, 0.16)" : "rgba(21, 128, 61, 0.12)",
+    "ds-success-bg": statusBg(successBase),
     "ds-on-success": onSuccess,
     "ds-warning": warningBase,
-    "ds-warning-bg": isDark ? "rgba(251, 191, 36, 0.16)" : "rgba(180, 83, 9, 0.12)",
+    "ds-warning-bg": statusBg(warningBase),
     "ds-on-warning": onWarning,
     "ds-danger": dangerBase,
-    "ds-danger-bg": isDark ? "rgba(248, 113, 113, 0.16)" : "rgba(185, 28, 28, 0.12)",
+    "ds-danger-bg": statusBg(dangerBase),
     "ds-on-danger": onDanger,
     "ds-info": infoBase,
-    "ds-info-bg": isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(3, 105, 161, 0.12)",
+    "ds-info-bg": statusBg(infoBase),
     "ds-on-info": onInfo,
-    "ds-chart-1": primary,
-    "ds-chart-2": accent,
+    "ds-chart-1": accessibleHueOnSurfaces(fill, [surface], 3),
+    "ds-chart-2": chartAccent,
     "ds-chart-3": secondary,
     "ds-chart-4": successBase,
     "ds-chart-5": warningBase,
     "ds-chart-6": infoBase,
-    "ds-shadow": shadow,
-    "ds-gradient-from": primary,
-    "ds-gradient-to": accent,
-    "ds-glass": glass,
-    "ds-selection": selection,
+    "ds-shadow": isDark ? "rgba(0, 0, 0, 0.5)" : "rgba(16, 24, 40, 0.07)",
+    "ds-gradient-from": fill,
+    "ds-gradient-to": fill,
+    "ds-glass": surface,
+    "ds-selection": `rgba(${hexToRgbTriplet(fill)}, 0.22)`,
     "ds-hover": surfaceHover,
-    "ds-focus-ring": focusRing,
-    "ds-badge-bg": surfaceHover,
-    "ds-badge-text": accent
+    "ds-focus-ring": primaryText,
+    "ds-badge-bg": raised,
+    "ds-badge-text": primaryText
   };
 }
 
@@ -231,8 +226,10 @@ blocks.push(`:root {\n${tokensToDeclarations(fallback)}\n}`);
 for (const palette of palettes) {
   for (const mode of ["light", "dark"]) {
     const tokens = buildTokens(palette, mode);
+    // The first selector paints the theme picker's preview cards; the contrast test reads the second.
     blocks.push(
-      `:root[data-theme="${palette.id}"][data-appearance="${mode}"] {\n${tokensToDeclarations(tokens)}\n}`
+      `:root[data-appearance="${mode}"] [data-theme-preview="${palette.id}"],\n` +
+        `:root[data-theme="${palette.id}"][data-appearance="${mode}"] {\n${tokensToDeclarations(tokens)}\n}`
     );
   }
 }

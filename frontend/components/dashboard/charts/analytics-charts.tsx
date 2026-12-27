@@ -276,9 +276,9 @@ export function toLocalDateKey(d: Date): string {
 
 const HEATMAP_INTENSITY_STEPS = [
   "bg-[var(--ds-surface-raised)]",
-  "bg-[var(--ds-accent)]/25",
-  "bg-[var(--ds-accent)]/50",
-  "bg-[var(--ds-accent)]/75",
+  "bg-[color:color-mix(in_srgb,var(--ds-accent)_25%,transparent)]",
+  "bg-[color:color-mix(in_srgb,var(--ds-accent)_50%,transparent)]",
+  "bg-[color:color-mix(in_srgb,var(--ds-accent)_75%,transparent)]",
   "bg-[var(--ds-accent)]"
 ];
 

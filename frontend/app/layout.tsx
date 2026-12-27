@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import { CursorMount } from "@/components/cursor-mount";
 import { ToastProvider } from "@/components/ui/toast";
@@ -12,11 +12,11 @@ import { SITE_URL, SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from "@/lib/seo";
 import "./theme-tokens.generated.css";
 import "./globals.css";
 import "./platform-design-system.css";
-import "./readability.css";
 
-const inter = Inter({
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-geist",
   display: "swap"
 });
 
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#000c13"
+  themeColor: "#0a0e11"
 };
 
 const organizationJsonLd = {
@@ -129,7 +129,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`internai-platform ${inter.variable} font-sans text-[var(--ds-text,#e5e7eb)] antialiased [text-rendering:optimizeLegibility]`}
+        className={`internai-platform ${geist.variable} ${geistMono.variable} font-sans text-[var(--ds-text,#e5e7eb)] antialiased [text-rendering:optimizeLegibility]`}
         suppressHydrationWarning
       >
         <a

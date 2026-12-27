@@ -103,7 +103,7 @@ export default function InternNotificationsPage() {
           />
 
           {shouldBlockPageContent(notifications) && loading && <SkeletonList rows={4} />}
-          {error && <div className="rounded-xl border border-[var(--ds-danger)]/40 bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{error}</div>}
+          {error && <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-danger)_40%,transparent)] bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{error}</div>}
 
           {!loading && !error && notifications.length === 0 && (
             <BrandedEmptyState preset={BRANDED_EMPTY_STATES.notifications} presetKey="notifications" />
@@ -114,7 +114,7 @@ export default function InternNotificationsPage() {
               {notifications.map((item) => (
                 <li
                   key={item._id}
-                  className={`surface-subtle flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${item.isRead ? "opacity-80" : ""}`}
+                  className={`surface-subtle intern-row flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${item.isRead ? "opacity-80" : ""}`}
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-[var(--ds-text)]">{item.title}</p>

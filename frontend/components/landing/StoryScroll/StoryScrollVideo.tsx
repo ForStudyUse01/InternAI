@@ -8,11 +8,10 @@ type StoryScrollVideoProps = {
 };
 
 /**
- * The brand video as a scroll-scrubbed timeline, never a playing background.
+ * The brand video element, muted and inline.
  *
- * Intentionally dumb: it renders the element and hands back the ref. Seeking
- * is owned by lib/landing/video-scrubber.ts, driven from the story
- * ScrollTrigger's single onUpdate — there is no second scroll system here.
+ * Intentionally dumb: it renders the element and hands back the ref. BrandVideoBand
+ * either scrubs it (lib/landing/video-scrubber.ts) or plays it when it is on screen.
  *
  * No `poster` attribute on purpose. The generated poster is the *final*
  * branded frame (used for the static mobile/reduced-motion fallback), so

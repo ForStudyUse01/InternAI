@@ -170,6 +170,8 @@ function extractEducationRequirements(internshipKeywordSet = new Set()) {
   return toSet(required);
 }
 
+// Relevance score a recruiter sees for an application. Today only skills contribute (via computeSkillMatch);
+// `weightedComponents` keeps the shape ready for more components with their own weights.
 function computeApplicationRelevance(profile = {}, internship = {}) {
   const requiredSkills = normalizeSkillList(internship.skillsRequired || []);
   const preferredSkills = normalizeSkillList(internship.prioritySkills || []);

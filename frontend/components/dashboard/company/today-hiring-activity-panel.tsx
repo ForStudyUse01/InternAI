@@ -60,7 +60,7 @@ export function TodayHiringActivityPanel({ applications }: TodayHiringActivityPa
       title="Today's Hiring Overview"
       description="What needs your attention right now?"
     >
-      <CompanyDashboardPanelCard className="bg-gradient-to-br from-[var(--ds-shadow)] via-transparent to-[var(--ds-primary)]/10">
+      <CompanyDashboardPanelCard>
         <div className={companyDashboardStyles.metricGridFive}>
           <CompanyDashboardMetricTile
             label="Candidates Applied Today"

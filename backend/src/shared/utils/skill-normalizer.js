@@ -1,3 +1,5 @@
+// alias -> canonical skill name. Keys are already in cleaned form (lowercase, '.', '_' and '-' turned into spaces) because
+// normalizeSkillValue applies that cleanup before the lookup.
 const SKILL_ALIAS_MAP = {
   js: "javascript",
   javascript: "javascript",
@@ -106,6 +108,7 @@ const SKILL_ALIAS_MAP = {
   burpsuite: "burp suite"
 };
 
+// canonical -> display casing, only for names where generic Title Case would look wrong (acronyms such as DSA/DBMS, brand casing).
 const DISPLAY_SKILL_MAP = {
   javascript: "JavaScript",
   typescript: "TypeScript",
@@ -131,7 +134,16 @@ const DISPLAY_SKILL_MAP = {
   nlp: "NLP",
   github: "GitHub",
   opencv: "OpenCV",
-  "burp suite": "Burp Suite"
+  "burp suite": "Burp Suite",
+  mysql: "MySQL",
+  numpy: "NumPy",
+  xgboost: "XGBoost",
+  yolo: "YOLO",
+  blip: "BLIP",
+  dsa: "DSA",
+  dbms: "DBMS",
+  chatgpt: "ChatGPT",
+  "microsoft powerpoint": "Microsoft PowerPoint"
 };
 
 function normalizeSkillValue(skill) {
@@ -147,6 +159,8 @@ function normalizeSkillValue(skill) {
   return SKILL_ALIAS_MAP[raw] || raw;
 }
 
+// One cell may hold several skills ('React, Node & SQL'), so split on , ; | / & and 'and' to match each skill on its own.
+// Known side effect: through normalizeSkillList, 'CI/CD' splits into 'ci' and 'cd' (consumers such as resume-intelligence-v2 filter those out).
 function splitSkillEntry(entry) {
   return String(entry)
     .split(/\s*(?:,|;|\||\/|&|\band\b)\s*/gi)
@@ -154,6 +168,7 @@ function splitSkillEntry(entry) {
     .filter(Boolean);
 }
 
+// Public canonicalisation entry point: split -> normalize -> de-duplicate. Output keeps first-appearance order.
 function normalizeSkillList(skills = []) {
   if (!Array.isArray(skills)) return [];
 

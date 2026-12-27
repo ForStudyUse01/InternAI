@@ -20,6 +20,8 @@ async function authMiddleware(req, res, next) {
       return sendError(res, { statusCode: 401, message: "Unauthorized: token missing", code: "AUTH_TOKEN_MISSING" });
     }
 
+    // Checks signature and expiry. The user is then re-read from MongoDB on every request so a deactivated or deleted account loses
+    // access immediately, even while its JWT is still valid (a stateless token cannot be revoked on its own).
     const payload = verifyAccessToken(token);
     const user = await User.findById(payload.userId).select(
       "_id email role adminRole permissions companyAccountType companyProfileRef isActive isDeleted sidebarModules themePreference appearanceMode"
@@ -34,6 +36,8 @@ async function authMiddleware(req, res, next) {
       // permissions, not SUPER_ADMIN. Never widen this to a default role.
       user.permissions = ROLE_PERMISSIONS[user.adminRole] || [];
     }
+    // Company accounts: owner gets the full company permission set, an HR sub-account gets a fixed least-privilege subset.
+    // Permissions are derived from role on every request, never trusted from the token payload.
     if (user.role === "company") {
       const accountType = user.companyAccountType || COMPANY_ACCOUNT_TYPES.OWNER;
       user.companyAccountType = accountType;

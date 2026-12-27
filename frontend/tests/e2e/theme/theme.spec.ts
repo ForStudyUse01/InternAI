@@ -463,6 +463,8 @@ test.describe("Admin dashboard charts respect the active theme", () => {
       await expect(adminSuperPage.locator("body")).not.toContainText(/something went wrong/i);
       const charts = adminSuperPage.getByRole("img", { name: /^Trend of/i });
 
+      // count() does not wait, so give the chart time to load before choosing a branch.
+      await charts.first().waitFor({ timeout: 8000 }).catch(() => {});
       if ((await charts.count()) > 0) {
         return charts.first().locator("path").nth(1).evaluate((el) => getComputedStyle(el).stroke);
       }

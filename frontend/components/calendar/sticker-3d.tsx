@@ -35,7 +35,7 @@ export function Sticker3D({ emoji, size = "sm", className, interactive = true, t
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-[var(--ds-primary)]/20 via-transparent to-[var(--ds-accent)]/15 opacity-80"
+        className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-[color:color-mix(in_srgb,var(--ds-primary)_20%,transparent)] via-transparent to-[color:color-mix(in_srgb,var(--ds-accent)_15%,transparent)] opacity-80"
       />
       <span className="relative z-[1] drop-shadow-[0_2px_2px_rgba(15,23,42,0.25)]">{emoji}</span>
     </span>

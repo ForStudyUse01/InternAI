@@ -66,6 +66,10 @@ export function InterviewRoomShell({ roomId }: InterviewRoomShellProps) {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Set when the room exists but its join window has not opened: lets the
+  // page show a countdown and join by itself instead of a dead-end error.
+  const [waitInfo, setWaitInfo] = useState<{ scheduledTime: string; opensAt: string } | null>(null);
+  const [waitNow, setWaitNow] = useState(() => Date.now());
   const [payload, setPayload] = useState<InterviewRoomPayload | null>(null);
   const [chatMessages, setChatMessages] = useState<InterviewChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
@@ -174,6 +178,7 @@ export function InterviewRoomShell({ roomId }: InterviewRoomShellProps) {
       try {
         setLoading(true);
         setError(null);
+        setWaitInfo(null);
         const joinedRest = await joinInterviewRoom(roomId);
         if (cancelled) return;
 
@@ -189,6 +194,10 @@ export function InterviewRoomShell({ roomId }: InterviewRoomShellProps) {
         setOutcome(joinedRest.room.outcome || null);
       } catch (err) {
         if (!cancelled) {
+          const details = (err as { details?: { scheduledTime?: string; opensAt?: string } }).details;
+          if (details?.scheduledTime && details?.opensAt) {
+            setWaitInfo({ scheduledTime: details.scheduledTime, opensAt: details.opensAt });
+          }
           setError((err as Error).message || "Unable to load interview room.");
         }
       } finally {
@@ -202,6 +211,22 @@ export function InterviewRoomShell({ roomId }: InterviewRoomShellProps) {
       cancelled = true;
     };
   }, [roomId, bootstrapAttempt]);
+
+  // While waiting for the room to open, tick once a second and retry the join
+  // the moment the window starts (or every 30s if the server gave no time).
+  const waitingForOpen = Boolean(error) && !payload && getInterviewJoinErrorMessage(error || "").kind === "not_open";
+  useEffect(() => {
+    if (!waitingForOpen) return;
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      setWaitNow(now);
+      const opensAtMs = waitInfo ? new Date(waitInfo.opensAt).getTime() : NaN;
+      if (Number.isFinite(opensAtMs) ? now >= opensAtMs : Math.floor(now / 1000) % 30 === 0) {
+        setBootstrapAttempt((value) => value + 1);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [waitingForOpen, waitInfo]);
 
   useEffect(() => {
     if (!lobbyDone) return;
@@ -391,6 +416,12 @@ export function InterviewRoomShell({ roomId }: InterviewRoomShellProps) {
 
   if (error || !payload) {
     const joinError = getInterviewJoinErrorMessage(error || "Interview room unavailable.");
+    if (joinError.kind === "not_open" && waitInfo) {
+      const scheduled = new Date(waitInfo.scheduledTime);
+      const remaining = Math.max(0, Math.ceil((new Date(waitInfo.opensAt).getTime() - waitNow) / 1000));
+      joinError.title = "Waiting for the interview to open";
+      joinError.description = `Scheduled for ${scheduled.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. The room opens 15 minutes earlier (in ${formatDuration(remaining)}) and you will join automatically; keep this tab open.`;
+    }
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--ds-bg)] px-4 text-center">
         <div className="max-w-md rounded-2xl border border-[var(--ds-border)] bg-[var(--ds-surface)] px-6 py-5">
@@ -484,9 +515,12 @@ export function InterviewRoomShell({ roomId }: InterviewRoomShellProps) {
 
       <div className="flex min-h-0 flex-1">
         <main id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col focus:outline-none">
-          <div className="relative flex-1 p-4">
+          {/* Column layout: the video grid takes the leftover height and the device
+              selectors sit BELOW it. With `h-full` on the grid the selectors were
+              pushed past the container and painted over the Mute/Video/Share buttons. */}
+          <div className="relative flex flex-1 flex-col p-4">
             <div
-              className="grid h-full min-h-[420px] gap-3"
+              className="grid min-h-[320px] flex-1 gap-3"
               style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}
             >
               {webrtc.peers.length === 0 ? (
@@ -643,7 +677,7 @@ export function InterviewRoomShell({ roomId }: InterviewRoomShellProps) {
                             key={message._id}
                             className={`rounded-xl px-3 py-2 text-sm ${
                               message.senderRole === payload.participantRole
-                                ? "ml-8 bg-[var(--ds-primary)]/20 text-[var(--ds-text)]"
+                                ? "ml-8 bg-[color:color-mix(in_srgb,var(--ds-primary)_20%,transparent)] text-[var(--ds-text)]"
                                 : "mr-8 bg-[var(--ds-surface-raised)] text-[var(--ds-text)]"
                             }`}
                           >
@@ -839,7 +873,7 @@ function RemoteVideoTile({ peer, speakerDeviceId }: { peer: MeshPeer; speakerDev
   const showPlaceholder = connecting || (peer.cameraOff && !peer.screenSharing);
 
   return (
-    <div className="relative min-h-[240px] overflow-hidden rounded-2xl border border-[var(--ds-primary)]/40 bg-black">
+    <div className="relative min-h-[240px] overflow-hidden rounded-2xl border border-[color:color-mix(in_srgb,var(--ds-primary)_40%,transparent)] bg-black">
       <video ref={videoRef} autoPlay playsInline muted className="h-full min-h-[240px] w-full object-cover" />
       <audio ref={audioRef} autoPlay playsInline className="hidden" aria-hidden="true" />
       {showPlaceholder ? (
@@ -1000,7 +1034,7 @@ function PanelTab({
       type="button"
       onClick={onClick}
       className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs ${
-        active ? "bg-[var(--ds-primary)]/20 text-[var(--ds-accent)]" : "text-[var(--ds-muted)] hover:bg-[var(--ds-hover)]"
+        active ? "bg-[color:color-mix(in_srgb,var(--ds-primary)_20%,transparent)] text-[var(--ds-accent)]" : "text-[var(--ds-muted)] hover:bg-[var(--ds-hover)]"
       }`}
     >
       <Icon className="h-3.5 w-3.5" />

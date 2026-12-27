@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { BrandedEmptyState } from "@/components/dashboard/shared/empty-state";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { BRANDED_EMPTY_STATES } from "@/lib/brand";
@@ -65,17 +66,19 @@ export default function SavedInternshipsPage() {
 
   return (
     <>
-      <SectionPanel title="Saved Internships" subtitle="Track opportunities you want to revisit.">
+      <div className="space-y-5">
+      <DashboardPageHeader eyebrow="Internships" title="Saved Internships" subtitle="Track opportunities you want to revisit." />
+      <SectionPanel title="Saved Internships" hideTitle>
           {shouldBlockPageContent(saved) && loading && <SkeletonList rows={3} />}
-          {error && <div className="rounded-xl border border-[var(--ds-danger)]/40 bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{error}</div>}
-          {!error && applySuccess && <div className="rounded-xl border border-[var(--ds-success)]/40 bg-[var(--ds-success-bg)] px-4 py-3 text-sm text-[var(--ds-success)]">{applySuccess}</div>}
+          {error && <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-danger)_40%,transparent)] bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{error}</div>}
+          {!error && applySuccess && <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-success)_40%,transparent)] bg-[var(--ds-success-bg)] px-4 py-3 text-sm text-[var(--ds-success)]">{applySuccess}</div>}
           {!loading && !error && saved.length === 0 && (
             <BrandedEmptyState preset={BRANDED_EMPTY_STATES.savedInternships} presetKey="savedInternships" />
           )}
           {saved.length > 0 && (
             <div className="space-y-3">
               {saved.map((item) => (
-                <div key={item._id} className="surface-subtle flex flex-wrap items-start justify-between gap-3 px-4 py-3">
+                <div key={item._id} className="surface-subtle intern-row flex flex-wrap items-start justify-between gap-3 px-4 py-3">
                   <div>
                     <p className="text-sm font-semibold text-[var(--ds-text)]">{item.role}</p>
                     <p className="text-xs text-[var(--ds-text-secondary)]">{item.company?.companyName || "Company"}</p>
@@ -128,6 +131,7 @@ export default function SavedInternshipsPage() {
             </div>
           )}
         </SectionPanel>
+      </div>
         {selectedInternship && (
           <InternApplicationModal
             internship={selectedInternship}

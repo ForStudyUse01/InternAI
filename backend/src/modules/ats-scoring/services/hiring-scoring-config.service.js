@@ -75,11 +75,21 @@ function serializeTemplate(doc) {
 async function ensureDefaultTemplates() {
   const count = await HiringScoringTemplate.countDocuments();
   if (count > 0) return;
-  await HiringScoringTemplate.insertMany(
+  // Upserts, not insertMany: concurrent first requests can all see an empty
+  // collection, and the slower ones must match the rows instead of hitting E11000.
+  await HiringScoringTemplate.bulkWrite(
     DEFAULT_TEMPLATES.map((item) => ({
-      ...item,
-      version: 1,
-      history: [{ version: 1, weights: item.weights, enabled: item.enabled, changedAt: new Date() }]
+      updateOne: {
+        filter: { roleKey: item.roleKey },
+        update: {
+          $setOnInsert: {
+            ...item,
+            version: 1,
+            history: [{ version: 1, weights: item.weights, enabled: item.enabled, changedAt: new Date() }]
+          }
+        },
+        upsert: true
+      }
     }))
   );
 }

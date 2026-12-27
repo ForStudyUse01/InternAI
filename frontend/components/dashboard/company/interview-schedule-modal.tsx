@@ -71,7 +71,7 @@ type InterviewScheduleModalProps = {
 };
 
 const fieldClass =
-  "w-full rounded-[var(--ds-radius-sm)] border border-[var(--ds-border)] bg-[var(--ds-surface)] px-3 py-2 text-sm text-[var(--ds-text)] outline-none transition focus:border-[var(--ds-border-strong)] focus:ring-2 focus:ring-[var(--ds-primary)]/30";
+  "w-full rounded-[var(--ds-radius-sm)] border border-[var(--ds-border)] bg-[var(--ds-surface)] px-3 py-2 text-sm text-[var(--ds-text)] outline-none transition focus:border-[var(--ds-border-strong)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)]";
 
 const TOGGLE_PILL_INACTIVE =
   "border-[var(--ds-border)] bg-transparent text-[var(--ds-muted)] hover:border-[var(--ds-border-strong)] hover:text-[var(--ds-text)]";
@@ -262,7 +262,7 @@ export function InterviewScheduleModal({
                 id="interview-date"
                 type="date"
                 min={today}
-                className={cn(fieldClass, touched && errors.date && "border-[var(--ds-danger)] focus:border-[var(--ds-danger)] focus:ring-[var(--ds-danger)]/30")}
+                className={cn(fieldClass, touched && errors.date && "border-[var(--ds-danger)] focus:border-[var(--ds-danger)] focus:ring-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)]")}
                 value={interviewDate}
                 aria-invalid={Boolean(touched && errors.date)}
                 aria-describedby={touched && errors.date ? "interview-date-error" : undefined}
@@ -277,7 +277,7 @@ export function InterviewScheduleModal({
               <input
                 id="interview-time"
                 type="time"
-                className={cn(fieldClass, touched && errors.time && "border-[var(--ds-danger)] focus:border-[var(--ds-danger)] focus:ring-[var(--ds-danger)]/30")}
+                className={cn(fieldClass, touched && errors.time && "border-[var(--ds-danger)] focus:border-[var(--ds-danger)] focus:ring-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)]")}
                 value={interviewTime}
                 aria-invalid={Boolean(touched && errors.time)}
                 aria-describedby={touched && errors.time ? "interview-time-error" : undefined}
@@ -382,7 +382,7 @@ export function InterviewScheduleModal({
                 type="url"
                 inputMode="url"
                 placeholder={PLATFORMS.find((item) => item.value === platform)?.placeholder || "https://meet.example.com/room"}
-                className={cn(fieldClass, touched && errors.link && "border-[var(--ds-danger)] focus:border-[var(--ds-danger)] focus:ring-[var(--ds-danger)]/30")}
+                className={cn(fieldClass, touched && errors.link && "border-[var(--ds-danger)] focus:border-[var(--ds-danger)] focus:ring-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)]")}
                 value={meetingLink}
                 aria-invalid={Boolean(touched && errors.link)}
                 onChange={(event) => setMeetingLink(event.target.value)}
@@ -402,7 +402,7 @@ export function InterviewScheduleModal({
                 id="interview-location"
                 type="text"
                 placeholder="Office address, building, room…"
-                className={cn(fieldClass, touched && errors.location && "border-[var(--ds-danger)] focus:border-[var(--ds-danger)] focus:ring-[var(--ds-danger)]/30")}
+                className={cn(fieldClass, touched && errors.location && "border-[var(--ds-danger)] focus:border-[var(--ds-danger)] focus:ring-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)]")}
                 value={location}
                 aria-invalid={Boolean(touched && errors.location)}
                 onChange={(event) => setLocation(event.target.value)}
@@ -427,7 +427,7 @@ export function InterviewScheduleModal({
           </div>
 
           {overlapWarning ? (
-            <p className="flex items-start gap-2 rounded-[var(--ds-radius-sm)] border border-[var(--ds-warning)]/25 bg-[var(--ds-warning)]/10 px-3 py-2 text-xs text-[var(--ds-warning)]">
+            <p className="flex items-start gap-2 rounded-[var(--ds-radius-sm)] border border-[color:color-mix(in_srgb,var(--ds-warning)_25%,transparent)] bg-[color:color-mix(in_srgb,var(--ds-warning)_10%,transparent)] px-3 py-2 text-xs text-[var(--ds-warning)]">
               <AppIcon icon={AlertTriangle} size="xs" className="mt-0.5 text-[var(--ds-warning)]" />
               <span>{overlapWarning}</span>
             </p>

@@ -388,7 +388,7 @@ export function MockAptitudeHub() {
           </div>
 
           {blockMessage ? (
-            <p role="alert" className="rounded-lg border border-[var(--ds-warning)]/40 bg-[var(--ds-warning-bg)] px-3 py-2 text-sm text-[var(--ds-warning)]">
+            <p role="alert" className="rounded-lg border border-[color:color-mix(in_srgb,var(--ds-warning)_40%,transparent)] bg-[var(--ds-warning-bg)] px-3 py-2 text-sm text-[var(--ds-warning)]">
               {blockMessage}
             </p>
           ) : null}

@@ -31,7 +31,7 @@ export function CandidateCompareToggle({ applicationId, className }: CandidateCo
       className={cn(
         "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40",
         selected
-          ? "border-[var(--ds-accent)] bg-[var(--ds-accent)]/15 text-[var(--ds-accent)]"
+          ? "border-[var(--ds-accent)] bg-[color:color-mix(in_srgb,var(--ds-accent)_15%,transparent)] text-[var(--ds-accent)]"
           : "border-[var(--ds-border)] bg-[var(--ds-surface)] text-[var(--ds-muted)] hover:text-[var(--ds-text)]",
         className
       )}

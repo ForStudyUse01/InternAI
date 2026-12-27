@@ -34,7 +34,7 @@ export function DashboardTabs({ tabs, defaultKey }: DashboardTabsProps) {
         ref={tablistRef}
         role="tablist"
         aria-label="Dashboard sections"
-        className="flex flex-wrap gap-1.5 rounded-xl border border-[var(--ds-border)] bg-[var(--ds-surface-raised)] p-1.5"
+        className="ds-tabs flex gap-1 overflow-x-auto [scrollbar-width:none] shadow-[inset_0_-1px_0_var(--ds-border)]"
       >
         {tabs.map((tab) => {
           const isActive = tab.key === activeTab?.key;
@@ -48,10 +48,10 @@ export function DashboardTabs({ tabs, defaultKey }: DashboardTabsProps) {
               aria-controls={activeTab ? panelId(activeTab.key) : undefined}
               onClick={() => setActiveKey(tab.key)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-focus-ring)]",
+                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ds-focus-ring)]",
                 isActive
-                  ? "bg-[var(--ds-surface)] text-[var(--ds-text)] shadow-sm"
-                  : "text-[var(--ds-muted)] hover:text-[var(--ds-text)]"
+                  ? "border-[var(--ds-primary)] text-[var(--ds-text)]"
+                  : "border-transparent text-[var(--ds-muted)] hover:border-[var(--ds-border-strong)] hover:text-[var(--ds-text)]"
               )}
             >
               {tab.icon ? <AppIcon icon={tab.icon} size="sm" /> : null}

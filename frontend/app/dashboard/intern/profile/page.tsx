@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Download, Eye, X } from "lucide-react";
 import { SectionPanel } from "@/components/dashboard/shared/section-panel";
@@ -184,7 +185,8 @@ export default function InternProfilePage() {
           </div>
         ) : (
           <div className="intern-profile-page space-y-5">
-            {error ? <p className="rounded-xl border border-[var(--ds-danger)]/40 bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{error}</p> : null}
+            <DashboardPageHeader eyebrow="My profile" title="Profile" subtitle="What recruiters see, plus your portal theme." />
+            {error ? <p className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-danger)_40%,transparent)] bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">{error}</p> : null}
 
             <div className="surface-subtle rounded-2xl p-2">
               <div className="flex flex-wrap gap-2">

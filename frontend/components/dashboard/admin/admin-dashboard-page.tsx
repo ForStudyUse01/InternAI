@@ -15,6 +15,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { Modal } from "@/components/ui/modal";
 import { SummaryStatCard } from "@/components/dashboard/shared/summary-stat-card";
 import { RoleDashboardGuard } from "@/components/ui/role-dashboard-guard";
+import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
+import { DashboardTabs } from "@/components/dashboard/shared/dashboard-tabs";
 import { ErrorState as SharedErrorState, classifyErrorMessage } from "@/components/errors/error-state";
 import { ADMIN_PERMISSIONS, canAccessAdminView, hasAdminPermission } from "@/constants/admin-permissions";
 import { logoutAuthSession } from "@/lib/api-client";
@@ -44,7 +46,7 @@ import {
   type AdminUserDetail,
   type AdminInternProfileSummary
 } from "@/lib/admin-portal";
-import { Building2, Calendar, ClipboardList, Flag, GraduationCap, UserCheck, Users } from "lucide-react";
+import { Activity, Building2, Calendar, ClipboardList, Flag, GraduationCap, LayoutGrid, TrendingUp, UserCheck, Users } from "lucide-react";
 import { ReportDownloadButton } from "@/components/reports/report-download-button";
 import { EmptyState } from "@/components/dashboard/shared/empty-state";
 import { StatusBadge } from "@/components/icons/status-badge";
@@ -94,6 +96,22 @@ export type AdminDashboardView =
   | "settings"
   | "hiring-scoring"
   | "certification-review";
+
+/** The sidebar section each screen sits in, shown above its title. */
+const VIEW_AREA: Record<AdminDashboardView, string> = {
+  overview: "Administration",
+  users: "Management",
+  companies: "Management",
+  verification: "Management",
+  internships: "Management",
+  "certification-review": "Management",
+  reports: "Moderation",
+  "activity-logs": "Moderation",
+  analytics: "Platform",
+  notifications: "Platform",
+  "hiring-scoring": "Platform",
+  settings: "Platform"
+};
 
 const VIEW_META: Record<AdminDashboardView, { title: string; subtitle: string }> = {
   overview: { title: "Platform Overview", subtitle: "Live snapshot of platform health, users, and moderation." },
@@ -505,15 +523,18 @@ function AdminDashboardInner({ view }: { view: AdminDashboardView }) {
 
   return (
     <AdminShell welcomeName={welcomeName} adminRole={adminRole} permissions={permissions} onLogout={handleLogout}>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight text-[var(--ds-text)]">{meta.title}</h1>
-          <p className="mt-1 text-sm text-[var(--ds-muted)]">{meta.subtitle}</p>
-        </div>
-        <Button size="sm" variant="secondary" onClick={() => loadData(true)} disabled={loading}>
-          Refresh
-        </Button>
-      </div>
+      <DashboardPageHeader
+        className="mb-5"
+        eyebrow={VIEW_AREA[view]}
+        titleAs="h1"
+        title={meta.title}
+        subtitle={meta.subtitle}
+        actions={
+          <Button size="sm" variant="secondary" onClick={() => loadData(true)} disabled={loading}>
+            Refresh
+          </Button>
+        }
+      />
 
       {error && (
         <div className="mb-5">
@@ -545,74 +566,89 @@ function AdminDashboardInner({ view }: { view: AdminDashboardView }) {
               </div>
             </div>
           ) : (
-            <>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <SummaryStatCard title="Total Students" value={stats.totalStudents} hint="Registered intern accounts" icon={GraduationCap} />
-                <SummaryStatCard title="Total Companies" value={stats.totalCompanies} hint={`${stats.pending} pending verification`} icon={Building2} />
-                <SummaryStatCard title="Active Internships" value={stats.activeInternships} hint="Active postings on platform" icon={ClipboardList} />
-                <SummaryStatCard title="Total Applications" value="—" hint="Available in a future release" icon={Users} />
-                <SummaryStatCard title="Interviews" value={stats.activeInterviews} hint="Ongoing interview pipeline" icon={Calendar} />
-                <SummaryStatCard title="Offers" value={stats.totalHires} hint="Selected or offered applications" icon={UserCheck} />
-                <SummaryStatCard title="Pending Verifications" value={stats.pending} hint="Companies awaiting approval" icon={Building2} />
-                <SummaryStatCard title="Reports" value={stats.openReports} hint={`${reports.length} total reports`} icon={Flag} />
-              </div>
+            <DashboardTabs
+              tabs={[
+                {
+                  key: "overview",
+                  label: "Overview",
+                  icon: LayoutGrid,
+                  content: (
+                    <>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <SummaryStatCard title="Total Students" value={stats.totalStudents} hint="Registered intern accounts" icon={GraduationCap} />
+                        <SummaryStatCard title="Total Companies" value={stats.totalCompanies} hint={`${stats.pending} pending verification`} icon={Building2} />
+                        <SummaryStatCard title="Active Internships" value={stats.activeInternships} hint="Active postings on platform" icon={ClipboardList} />
+                        <SummaryStatCard title="Total Applications" value="—" hint="Available in a future release" icon={Users} />
+                        <SummaryStatCard title="Interviews" value={stats.activeInterviews} hint="Ongoing interview pipeline" icon={Calendar} />
+                        <SummaryStatCard title="Offers" value={stats.totalHires} hint="Selected or offered applications" icon={UserCheck} />
+                        <SummaryStatCard title="Pending Verifications" value={stats.pending} hint="Companies awaiting approval" icon={Building2} />
+                        <SummaryStatCard title="Reports" value={stats.openReports} hint={`${reports.length} total reports`} icon={Flag} />
+                      </div>
 
-              <div className="mt-6">
-                <AdminGrowthCharts users={users} companies={companies} internships={internships} />
-              </div>
+                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        <Card title="Pending Verification" subtitle="Companies awaiting approval">
+                          {pendingCompanies.length === 0 ? (
+                            <EmptyState title="No pending companies" hint="All companies have been reviewed." presetKey="companies" />
+                          ) : (
+                            <ul className="space-y-2">
+                              {pendingCompanies.slice(0, 5).map((company) => (
+                                <li
+                                  key={company._id}
+                                  className="flex items-center justify-between rounded-xl border border-[var(--ds-border)] bg-[var(--ds-card)] px-3 py-2.5 "
+                                >
+                                  <div className="min-w-0">
+                                    <p className="truncate text-sm font-semibold text-[var(--ds-text)]">{company.companyName}</p>
+                                    <p className="truncate text-xs text-[var(--ds-muted)]">{company.companyEmail}</p>
+                                  </div>
+                                  <Button size="sm" href="/dashboard/admin/verification" variant="secondary">
+                                    Review
+                                  </Button>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </Card>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <AdminRecentActivityPanel logs={logs} />
-
-                <div className="space-y-4">
-                  <Card title="Pending Verification" subtitle="Companies awaiting approval">
-                    {pendingCompanies.length === 0 ? (
-                      <EmptyState title="No pending companies" hint="All companies have been reviewed." presetKey="companies" />
-                    ) : (
-                      <ul className="space-y-2">
-                        {pendingCompanies.slice(0, 5).map((company) => (
-                          <li
-                            key={company._id}
-                            className="flex items-center justify-between rounded-xl border border-[var(--ds-border)] bg-[var(--ds-card)] px-3 py-2.5 "
-                          >
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-[var(--ds-text)]">{company.companyName}</p>
-                              <p className="truncate text-xs text-[var(--ds-muted)]">{company.companyEmail}</p>
-                            </div>
-                            <Button size="sm" href="/dashboard/admin/verification" variant="secondary">
-                              Review
-                            </Button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </Card>
-
-                  <Card title="Open Reports" subtitle="Abuse reports needing attention">
-                    {reports.filter((r) => r.status === "open").length === 0 ? (
-                      <EmptyState title="No open reports" hint="The moderation queue is clear." presetKey="reports" />
-                    ) : (
-                      <ul className="space-y-2">
-                        {reports
-                          .filter((r) => r.status === "open")
-                          .slice(0, 5)
-                          .map((report) => (
-                            <li
-                              key={report._id}
-                              className="rounded-xl border border-[var(--ds-border)] bg-[var(--ds-card)] px-3 py-2.5 "
-                            >
-                              <p className="truncate text-sm font-semibold text-[var(--ds-text)]">
-                                {report.company?.companyName || "Unknown company"}
-                              </p>
-                              <p className="truncate text-xs text-[var(--ds-muted)]">{report.reason}</p>
-                            </li>
-                          ))}
-                      </ul>
-                    )}
-                  </Card>
-                </div>
-              </div>
-            </>
+                        <Card title="Open Reports" subtitle="Abuse reports needing attention">
+                          {reports.filter((r) => r.status === "open").length === 0 ? (
+                            <EmptyState title="No open reports" hint="The moderation queue is clear." presetKey="reports" />
+                          ) : (
+                            <ul className="space-y-2">
+                              {reports
+                                .filter((r) => r.status === "open")
+                                .slice(0, 5)
+                                .map((report) => (
+                                  <li
+                                    key={report._id}
+                                    className="rounded-xl border border-[var(--ds-border)] bg-[var(--ds-card)] px-3 py-2.5 "
+                                  >
+                                    <p className="truncate text-sm font-semibold text-[var(--ds-text)]">
+                                      {report.company?.companyName || "Unknown company"}
+                                    </p>
+                                    <p className="truncate text-xs text-[var(--ds-muted)]">{report.reason}</p>
+                                  </li>
+                                ))}
+                            </ul>
+                          )}
+                        </Card>
+                      </div>
+                    </>
+                  )
+                },
+                {
+                  key: "growth",
+                  label: "Growth",
+                  icon: TrendingUp,
+                  content: <AdminGrowthCharts users={users} companies={companies} internships={internships} />
+                },
+                {
+                  key: "activity",
+                  label: "Activity",
+                  icon: Activity,
+                  content: <AdminRecentActivityPanel logs={logs} />
+                }
+              ]}
+            />
           )}
         </div>
       )}
@@ -688,7 +724,7 @@ function AdminDashboardInner({ view }: { view: AdminDashboardView }) {
             <div className="space-y-3">
 
               {canUpdateUsers && selectedUserIds.size > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ds-primary)]/30 bg-[var(--ds-info-bg)] px-3 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)] bg-[var(--ds-info-bg)] px-3 py-2.5">
                   <span className="text-sm font-semibold text-[var(--ds-primary-text)]">
                     {selectedUserIds.size} user{selectedUserIds.size > 1 ? "s" : ""} selected
                   </span>

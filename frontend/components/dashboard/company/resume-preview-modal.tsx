@@ -205,7 +205,7 @@ export function ResumePreviewModal({
 
               {status === "error" ? (
                 <div role="alert" className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ds-warning)]/25 bg-[var(--ds-warning)]/10">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[color:color-mix(in_srgb,var(--ds-warning)_25%,transparent)] bg-[color:color-mix(in_srgb,var(--ds-warning)_10%,transparent)]">
                     <AppIcon icon={FileX2} size="md" className="text-[var(--ds-warning)]" />
                   </span>
                   <p className="ds-h3">Resume unavailable</p>

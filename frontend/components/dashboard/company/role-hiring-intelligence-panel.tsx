@@ -29,9 +29,9 @@ const MAX_VISIBLE_ROLES = 6;
 type Priority = "High" | "Medium" | "Low";
 
 const priorityTone: Record<Priority, string> = {
-  High: "text-[var(--ds-danger)] bg-[var(--ds-danger-bg)] ring-1 ring-[var(--ds-danger)]/30",
-  Medium: "text-[var(--ds-warning)] bg-[var(--ds-warning-bg)] ring-1 ring-[var(--ds-warning)]/30",
-  Low: "text-[var(--ds-success)] bg-[var(--ds-success-bg)] ring-1 ring-[var(--ds-success)]/30"
+  High: "text-[var(--ds-danger)] bg-[var(--ds-danger-bg)] ring-1 ring-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)]",
+  Medium: "text-[var(--ds-warning)] bg-[var(--ds-warning-bg)] ring-1 ring-[color:color-mix(in_srgb,var(--ds-warning)_30%,transparent)]",
+  Low: "text-[var(--ds-success)] bg-[var(--ds-success-bg)] ring-1 ring-[color:color-mix(in_srgb,var(--ds-success)_30%,transparent)]"
 };
 
 /**
@@ -150,9 +150,9 @@ type RecommendationCardProps = {
 type ConfidenceLevel = "High" | "Medium" | "Low";
 
 const confidenceTone: Record<ConfidenceLevel, { dot: string; badge: string }> = {
-  High: { dot: "bg-[var(--ds-success)]", badge: "bg-[var(--ds-success-bg)] text-[var(--ds-success)] ring-1 ring-[var(--ds-success)]/30" },
-  Medium: { dot: "bg-[var(--ds-warning)]", badge: "bg-[var(--ds-warning-bg)] text-[var(--ds-warning)] ring-1 ring-[var(--ds-warning)]/30" },
-  Low: { dot: "bg-[var(--ds-danger)]", badge: "bg-[var(--ds-danger-bg)] text-[var(--ds-danger)] ring-1 ring-[var(--ds-danger)]/30" }
+  High: { dot: "bg-[var(--ds-success)]", badge: "bg-[var(--ds-success-bg)] text-[var(--ds-success)] ring-1 ring-[color:color-mix(in_srgb,var(--ds-success)_30%,transparent)]" },
+  Medium: { dot: "bg-[var(--ds-warning)]", badge: "bg-[var(--ds-warning-bg)] text-[var(--ds-warning)] ring-1 ring-[color:color-mix(in_srgb,var(--ds-warning)_30%,transparent)]" },
+  Low: { dot: "bg-[var(--ds-danger)]", badge: "bg-[var(--ds-danger-bg)] text-[var(--ds-danger)] ring-1 ring-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)]" }
 };
 
 function confidenceLevel(recommended: BestCandidateRecommendation): ConfidenceLevel {

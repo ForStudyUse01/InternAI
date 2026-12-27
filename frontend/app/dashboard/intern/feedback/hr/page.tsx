@@ -76,7 +76,7 @@ export default function HrFeedbackPage() {
               {!error && feedbackItems.length > 0 && (
                 <div className="space-y-3">
                   {feedbackItems.map((item, idx) => (
-                    <div key={`${item.internship}-${idx}`} className="surface-subtle px-4 py-3">
+                    <div key={`${item.internship}-${idx}`} className="surface-subtle intern-row px-4 py-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-sm font-semibold text-[var(--ds-text)]">
                           {item.internship} · {item.company}

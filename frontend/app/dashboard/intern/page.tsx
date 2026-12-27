@@ -6,7 +6,7 @@ import { SectionPanel } from "@/components/dashboard/shared/section-panel";
 import { BrandedEmptyState, EmptyState } from "@/components/dashboard/shared/empty-state";
 import { ErrorState, classifyErrorMessage } from "@/components/errors/error-state";
 import { BRANDED_EMPTY_STATES } from "@/lib/brand";
-import { BarChart3, ClipboardList, LayoutGrid, Pencil, Sparkles } from "lucide-react";
+import { BarChart3, ClipboardList, LayoutGrid, Pencil, Sparkles, Target } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { AppIcon } from "@/components/icons/app-icon";
@@ -35,6 +35,7 @@ import { buildWeaknessOptions, analyzeInternshipWeaknesses } from "@/lib/intern-
 import { DashboardHero, getPlacementReadiness } from "@/components/dashboard/intern/dashboard-overview-cards";
 import { QuickActions } from "@/components/dashboard/intern/dashboard-overview-extras";
 import { DashboardTabs, type DashboardTabItem } from "@/components/dashboard/shared/dashboard-tabs";
+import { ApplicationCard } from "@/components/dashboard/intern/application-card";
 import {
   CareerReadinessSection,
   PriorityRoadmapSection,
@@ -226,33 +227,9 @@ export default function InternDashboardOverviewPage() {
         label: "Overview",
         icon: LayoutGrid,
         content: (
-          <>
+          // Only what needs action today; scores live in Readiness, notices in Insights.
+          <div className="dashboard-stack flex min-w-0 flex-col">
             <QuickActions />
-
-            <SectionPanel title="Recent Notifications" subtitle="Latest updates from applications and recruiters.">
-              {notifications.length === 0 ? (
-                <BrandedEmptyState preset={BRANDED_EMPTY_STATES.notifications} presetKey="notifications" />
-              ) : (
-                <>
-                  <ul className="space-y-2">
-                    {notifications.slice(0, 3).map((item) => (
-                      <li key={item._id} className="surface-subtle px-4 py-3">
-                        <p className="text-sm font-semibold text-[var(--ds-text)]">{item.title}</p>
-                        {item.message ? <p className="mt-0.5 text-xs text-[var(--ds-text-secondary)]">{item.message}</p> : null}
-                        <p className="mt-1 text-[11px] text-[var(--ds-muted)]">{new Date(item.createdAt).toLocaleString()}</p>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-3">
-                    <Button href="/dashboard/intern/notifications" type="button" size="sm" variant="secondary">
-                      View all
-                    </Button>
-                  </div>
-                </>
-              )}
-            </SectionPanel>
-
-            <CareerReadinessSection readiness={readiness} analysis={profile?.resume?.analysis} profile={profile} />
 
             <TodaysFocusSection
               profile={profile}
@@ -261,8 +238,22 @@ export default function InternDashboardOverviewPage() {
               missingSkills={missingSkills}
             />
 
-            <PriorityRoadmapSection profile={profile} analysis={profile?.resume?.analysis} />
-          </>
+            {recentApplications.length > 0 && (
+              <section aria-labelledby="application-status-title" className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 id="application-status-title" className="ds-h3">
+                    Where your applications stand
+                  </h3>
+                  <Button href="/dashboard/intern/applications" type="button" size="sm" variant="ghost">
+                    View all applications
+                  </Button>
+                </div>
+                {recentApplications.slice(0, 3).map((app) => (
+                  <ApplicationCard key={app._id} app={app} />
+                ))}
+              </section>
+            )}
+          </div>
         )
       },
       {
@@ -303,7 +294,7 @@ export default function InternDashboardOverviewPage() {
                             {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString() : "—"}
                           </td>
                           <td className="py-2.5">
-                            <span className="inline-flex rounded-full bg-[var(--ds-primary)]/10 px-2.5 py-1 text-xs font-semibold capitalize text-[var(--ds-primary-text)]">
+                            <span className="inline-flex rounded-full bg-[color:color-mix(in_srgb,var(--ds-primary)_10%,transparent)] px-2.5 py-1 text-xs font-semibold capitalize text-[var(--ds-primary-text)]">
                               {(app.status || "pending").replace(/_/g, " ")}
                             </span>
                           </td>
@@ -325,6 +316,31 @@ export default function InternDashboardOverviewPage() {
         )
       },
       {
+        key: "readiness",
+        label: "Readiness",
+        icon: Target,
+        content: (
+          <>
+            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <AtsReadinessCard profile={profile} analysis={profile?.resume?.analysis} />
+              <SkillGapCard analysis={profile?.resume?.analysis} />
+              <PlacementReadinessCard readiness={readiness} analysis={profile?.resume?.analysis} />
+            </section>
+
+            <CareerReadinessSection readiness={readiness} analysis={profile?.resume?.analysis} profile={profile} />
+            <PriorityRoadmapSection profile={profile} analysis={profile?.resume?.analysis} />
+            <PlacementReadinessTiersSection readiness={readiness} />
+            <WeaknessAnalysisPanel
+              profile={profile}
+              options={weaknessOptions}
+              loading={recommendationsLoading}
+              error={error}
+              onRetry={loadDashboard}
+            />
+          </>
+        )
+      },
+      {
         key: "insights",
         label: "Insights & Activity",
         icon: Sparkles,
@@ -340,6 +356,29 @@ export default function InternDashboardOverviewPage() {
             />
 
             <RecentMessagesWidget role="intern" chatHref="/dashboard/intern/chat" />
+
+            <SectionPanel title="Recent Notifications" subtitle="Latest updates from applications and recruiters.">
+              {notifications.length === 0 ? (
+                <BrandedEmptyState preset={BRANDED_EMPTY_STATES.notifications} presetKey="notifications" />
+              ) : (
+                <>
+                  <ul className="space-y-2">
+                    {notifications.slice(0, 3).map((item) => (
+                      <li key={item._id} className="surface-subtle px-4 py-3">
+                        <p className="text-sm font-semibold text-[var(--ds-text)]">{item.title}</p>
+                        {item.message ? <p className="mt-0.5 text-xs text-[var(--ds-text-secondary)]">{item.message}</p> : null}
+                        <p className="mt-1 text-[11px] text-[var(--ds-muted)]">{new Date(item.createdAt).toLocaleString()}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="pt-3">
+                    <Button href="/dashboard/intern/notifications" type="button" size="sm" variant="secondary">
+                      View all
+                    </Button>
+                  </div>
+                </>
+              )}
+            </SectionPanel>
           </>
         )
       },
@@ -349,12 +388,6 @@ export default function InternDashboardOverviewPage() {
         icon: BarChart3,
         content: (
           <>
-            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              <AtsReadinessCard profile={profile} analysis={profile?.resume?.analysis} />
-              <SkillGapCard analysis={profile?.resume?.analysis} />
-              <PlacementReadinessCard readiness={readiness} analysis={profile?.resume?.analysis} />
-            </section>
-
             <StatisticsCards
               profile={profile}
               analysis={profile?.resume?.analysis}
@@ -363,8 +396,6 @@ export default function InternDashboardOverviewPage() {
               interviewCount={interviewCount}
               savedCount={savedInternships.length}
             />
-
-            <PlacementReadinessTiersSection readiness={readiness} />
 
             <CareerProgressHub profile={profile} analysis={profile?.resume?.analysis} readiness={readiness} />
 
@@ -376,13 +407,6 @@ export default function InternDashboardOverviewPage() {
             />
             <DashboardCharts applications={applications} analysis={profile?.resume?.analysis} />
             <ProgressChartsPanel applications={applications} interviewRecords={interviewRecords} />
-            <WeaknessAnalysisPanel
-              profile={profile}
-              options={weaknessOptions}
-              loading={recommendationsLoading}
-              error={error}
-              onRetry={loadDashboard}
-            />
           </>
         )
       }
@@ -410,7 +434,6 @@ export default function InternDashboardOverviewPage() {
   return (
     <div className="dashboard-stack">
           <DashboardPageHeader
-            eyebrow="Intern Portal"
             title="Dashboard Overview"
             subtitle="Track applications, improve your profile, and discover internships matched to your skills."
             actions={

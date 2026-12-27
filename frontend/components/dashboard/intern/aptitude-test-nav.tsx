@@ -45,7 +45,7 @@ function SetCard({
       className={cn(
         "rounded-lg border px-3 py-2.5 transition-colors",
         active
-          ? "border-[var(--ds-primary)]/50 bg-[var(--ds-info-bg)]"
+          ? "border-[color:color-mix(in_srgb,var(--ds-primary)_50%,transparent)] bg-[var(--ds-info-bg)]"
           : locked
             ? "border-[var(--ds-border)] bg-[var(--ds-surface)] opacity-75"
             : "border-[var(--ds-border)] bg-[var(--ds-card)]"

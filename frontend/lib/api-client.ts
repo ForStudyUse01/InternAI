@@ -1,11 +1,15 @@
 import { clearAuthSession, getAuthSession, setAuthSession, type AdminRole, type AuthRole } from "@/lib/session";
 
+// Backend origin, inlined into the bundle at build time (NEXT_PUBLIC_*). Trailing slashes are stripped so path joining stays predictable.
 const DEFAULT_API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
 
 type ApiRequestOptions = RequestInit & {
   token?: string;
 };
 
+// Dev convenience for opening the app from another device on the LAN: if the configured URL points at localhost but the page was opened
+// via a LAN host/IP, 'localhost' would resolve to the phone itself, so the browser's hostname is used with the backend port instead.
+// No effect on a deployed (non-local) base URL or during server rendering.
 function resolveApiBaseUrl(): string {
   if (typeof window === "undefined") return DEFAULT_API_BASE_URL;
 
@@ -26,6 +30,8 @@ function resolveApiBaseUrl(): string {
   return DEFAULT_API_BASE_URL;
 }
 
+// Callers pass short paths such as '/intern/profile'. This adds the /api prefix, collapses an accidental '/api/api/', and leaves absolute URLs
+// and /health (which lives outside /api) untouched.
 function buildApiUrl(path: string, apiBaseUrl: string): string {
   if (/^https?:\/\//i.test(path)) return path;
 
@@ -43,11 +49,15 @@ function buildApiUrl(path: string, apiBaseUrl: string): string {
   return `${apiBaseUrl}${normalizedPath}`;
 }
 
+// Auth endpoints are excluded from the refresh-and-retry logic in apiRequest: a 401 from login or refresh means bad credentials or a dead
+// refresh token, and retrying it would loop.
 function isAuthPath(path: string) {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return normalized.includes("/api/auth/");
 }
 
+// Exchanges the stored refresh token (sent in the request body, which is what the backend accepts; it ignores cookies here on purpose)
+// for a new session and saves it. Any failure clears the session so the UI falls back to logged-out instead of looping on 401.
 async function refreshAccessToken(apiBaseUrl: string, path: string) {
   const session = getAuthSession();
   const storedRefresh = session.refreshToken;
@@ -130,10 +140,14 @@ export class ApiRequestError extends Error {
   }
 }
 
+// Central fetch wrapper for every backend call. Flow: attach the Bearer token -> a network failure becomes a readable 'cannot reach backend'
+// error -> on 401, refresh the token once and replay the request (retry=false on the replay prevents infinite loops) -> any non-2xx
+// becomes an ApiRequestError carrying status, server message and details. cache:'no-store' keeps dashboards from showing stale data.
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}, retry = true): Promise<T> {
   const headers = new Headers(options.headers || {});
   headers.set("Accept", "application/json");
 
+  // FormData must not get a manual Content-Type: the browser sets the multipart boundary itself. Only plain bodies are labelled as JSON.
   const hasBody = options.body && !(options.body instanceof FormData);
   if (hasBody) headers.set("Content-Type", "application/json");
 

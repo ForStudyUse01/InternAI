@@ -9,12 +9,16 @@ import {
   Building2,
   ClipboardList,
   Flag,
+  FolderCog,
   LayoutGrid,
+  Server,
   Settings,
+  ShieldAlert,
   ShieldCheck,
-  Users
+  SlidersHorizontal,
+  Users,
+  type LucideIcon
 } from "lucide-react";
-import { AnimatedBackground } from "@/components/dashboard/shared/AnimatedBackground";
 import { PortalBrandHeader } from "@/components/brand/portal-brand-header";
 import { DashboardShellHeader } from "@/components/dashboard/shared/dashboard-shell-header";
 import { DashboardSidebarNav } from "@/components/dashboard/shared/dashboard-sidebar-nav";
@@ -37,6 +41,8 @@ type SidebarItem = {
 type SidebarSection = {
   title: string;
   items: SidebarItem[];
+  collapsible?: boolean;
+  collapsibleIcon?: LucideIcon;
 };
 
 type AdminShellProps = {
@@ -57,6 +63,8 @@ function buildSections(permissions: string[]): SidebarSection[] {
     },
     {
       title: "Management",
+      collapsible: true,
+      collapsibleIcon: FolderCog,
       items: [
         ...(can(ADMIN_PERMISSIONS.USER_VIEW)
           ? [{ label: "Users", href: "/dashboard/admin/users", icon: <AppIcon icon={Users} />, permission: ADMIN_PERMISSIONS.USER_VIEW }]
@@ -85,6 +93,8 @@ function buildSections(permissions: string[]): SidebarSection[] {
     },
     {
       title: "Moderation",
+      collapsible: true,
+      collapsibleIcon: ShieldAlert,
       items: [
         ...(can(ADMIN_PERMISSIONS.REPORT_REVIEW)
           ? [{ label: "Reported Companies", href: "/dashboard/admin/reports", icon: <AppIcon icon={Flag} />, permission: ADMIN_PERMISSIONS.REPORT_REVIEW }]
@@ -95,12 +105,14 @@ function buildSections(permissions: string[]): SidebarSection[] {
       ]
     },
     {
-      title: "Secondary",
+      title: "Platform",
+      collapsible: true,
+      collapsibleIcon: Server,
       items: [
         { label: "Platform Statistics", href: "/dashboard/admin/analytics", icon: <AppIcon icon={BarChart3} /> },
         { label: "Notifications", href: "/dashboard/admin/notifications", icon: <AppIcon icon={Bell} /> },
         ...(can(ADMIN_PERMISSIONS.MANAGE)
-          ? [{ label: "AI Hiring Scoring", href: "/dashboard/admin/hiring-scoring", icon: <AppIcon icon={BarChart3} /> }]
+          ? [{ label: "AI Hiring Scoring", href: "/dashboard/admin/hiring-scoring", icon: <AppIcon icon={SlidersHorizontal} /> }]
           : []),
         { label: "Settings", href: "/dashboard/admin/settings", icon: <AppIcon icon={Settings} /> }
       ]
@@ -143,7 +155,7 @@ export function AdminShell({ welcomeName, adminRole, permissions = [], onLogout,
   }, [mobileDrawerActive]);
 
   return (
-    <div className="min-h-screen bg-[var(--ds-bg)] transition-colors duration-300">
+    <div className="ds-portal ds-portal-staff min-h-screen bg-[var(--ds-bg)] transition-colors duration-300">
       <div className="mx-auto flex max-w-[1600px]">
         <aside
           ref={dialogRef}
@@ -171,7 +183,6 @@ export function AdminShell({ welcomeName, adminRole, permissions = [], onLogout,
         {mobileOpen && <button aria-label="Close menu" className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
         <div className="relative min-w-0 flex-1 overflow-hidden">
-          <AnimatedBackground className="opacity-75" />
           <DashboardShellHeader
             welcomeLabel={ROLE_WELCOME_LABEL.admin}
             welcomeTagline={ROLE_WELCOME_TAGLINE.admin}

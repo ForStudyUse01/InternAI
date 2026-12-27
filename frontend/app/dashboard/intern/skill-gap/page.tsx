@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SkillGapAnalysisPanel } from "@/components/dashboard/intern/skill-gap-analysis-panel";
@@ -82,8 +83,9 @@ export default function InternSkillGapPage() {
           <SkeletonPage />
         ) : (
           <div className="space-y-5">
+            <DashboardPageHeader eyebrow="My profile" title="Skill Gap" subtitle="The skills your target role asks for, next to the ones you can show." />
             {error && (
-              <div className="rounded-xl border border-[var(--ds-danger)]/40 bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">
+              <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--ds-danger)_40%,transparent)] bg-[var(--ds-danger-bg)] px-4 py-3 text-sm text-[var(--ds-danger)]">
                 {error}
               </div>
             )}

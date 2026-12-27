@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Activity, BarChart3, CalendarClock, Sparkles } from "lucide-react";
+import { Activity, BarChart3, CalendarClock, LayoutGrid, Target } from "lucide-react";
 import type { CompanyApplication, CompanyInternship, CompanyMatchedCandidate, CompanyCurrentUser } from "@/lib/company-portal";
 import { hasSidebarModule, SIDEBAR_MODULE_KEYS } from "@/lib/company-portal";
 import type { InterviewScheduleSlot } from "@/lib/ai-hiring";
@@ -85,6 +85,32 @@ export function CompanyDashboardHub({
   const showInterviewScheduling = hasSidebarModule(currentUser, SIDEBAR_MODULE_KEYS.INTERVIEW_SCHEDULING);
 
   const tabs = useMemo(() => {
+    const overviewTab: DashboardTabItem = {
+      key: "overview",
+      label: "Overview",
+      icon: LayoutGrid,
+      content: (
+        <>
+          <PipelineOverview
+            applications={applications}
+            variant="pipeline"
+            onStageClick={(stage) => setSheet({ mode: "stage", stage })}
+          />
+          <TodaysInterviewsPanel
+            applications={applications}
+            onViewProfile={onOpenProfile}
+            onScheduleInterview={(target) => setScheduleTarget(target)}
+          />
+          <PriorityCandidatesPanel
+            matches={matches}
+            applications={applications}
+            internships={internships}
+            onOpenProfile={onOpenProfile}
+          />
+        </>
+      )
+    };
+
     const items: DashboardTabItem[] = [
       {
         key: "activity",
@@ -94,13 +120,14 @@ export function CompanyDashboardHub({
           <>
             <ApplicationsOverTimePanel applications={applications} />
             <RecentActivityTimeline applications={applications} />
+            <RecentMessagesWidget role="company" chatHref="/dashboard/company/chat" />
           </>
         )
       },
       {
         key: "matches",
         label: "AI Matches",
-        icon: Sparkles,
+        icon: Target,
         content: (
           <MatchedCandidatesPanel
             matches={matches}
@@ -144,6 +171,7 @@ export function CompanyDashboardHub({
       icon: BarChart3,
       content: (
         <>
+          <DashboardOverviewStats activeJobs={activeJobsCount} interviews={interviewCount} />
           <HiringInsightsSummary applications={applications} shortlistedCount={shortlistedCount} />
           <RoleHiringIntelligencePanel
             matches={matches}
@@ -160,13 +188,8 @@ export function CompanyDashboardHub({
       )
     };
 
-    if (isHrScoped) {
-      items.push(insightsTab);
-      return items;
-    }
-
-    // Executives see strategic insights first — daily task tabs follow.
-    return [insightsTab, ...items];
+    // Executives read the strategic view before the daily task tabs; HR gets it last.
+    return isHrScoped ? [overviewTab, ...items, insightsTab] : [overviewTab, insightsTab, ...items];
   }, [
     applications,
     internships,
@@ -179,13 +202,17 @@ export function CompanyDashboardHub({
     onShortlist,
     onViewResume,
     onCancelInterview,
-    showInterviewScheduling
+    onUpdateInterviewRoundStatus,
+    showInterviewScheduling,
+    activeJobsCount,
+    interviewCount
   ]);
 
   return (
     <>
       <div className={companyDashboardStyles.pageStack}>
         <CompanyDashboardPageIntro
+          eyebrow="Hiring workspace"
           title={
             isHrScoped
               ? "Company HR Dashboard"
@@ -205,27 +232,6 @@ export function CompanyDashboardHub({
             <>
               <TodayHiringActivityPanel applications={applications} />
 
-              <DashboardOverviewStats activeJobs={activeJobsCount} interviews={interviewCount} />
-
-              <PipelineOverview
-                applications={applications}
-                variant="pipeline"
-                onStageClick={(stage) => setSheet({ mode: "stage", stage })}
-              />
-
-              <TodaysInterviewsPanel
-                applications={applications}
-                onViewProfile={onOpenProfile}
-                onScheduleInterview={(target) => setScheduleTarget(target)}
-              />
-
-              <PriorityCandidatesPanel
-                matches={matches}
-                applications={applications}
-                internships={internships}
-                onOpenProfile={onOpenProfile}
-              />
-
               <DashboardTabs tabs={tabs} />
             </>
           }
@@ -237,7 +243,6 @@ export function CompanyDashboardHub({
                 onViewAllApplications={() => setSheet({ mode: "all" })}
                 onScheduleInterviews={() => setSheet({ mode: "interviews" })}
               />
-              <RecentMessagesWidget role="company" chatHref="/dashboard/company/chat" />
             </>
           }
         />

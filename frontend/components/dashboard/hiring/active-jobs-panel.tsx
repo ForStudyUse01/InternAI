@@ -79,8 +79,9 @@ export function ActiveJobsPanel({
             const applicantCount = countApplicationsForJob(applications, job._id);
             return (
               <CompanyDashboardItemCard key={job._id}>
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  {/* A floor for the title: the buttons drop to their own line before they squeeze it. */}
+                  <div className="min-w-[min(15rem,100%)] flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="ds-h3">{job.role}</h3>
                       <Badge tone="success" dot>

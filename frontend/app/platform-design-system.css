@@ -1,28 +1,45 @@
-/* InternAI platform design system — mirrors homepage.css tokens (homepage unchanged) */
+/* InternAI platform design system: quiet premium.
+   Near-neutral surfaces, hairline borders, soft depth and Geist with tight
+   headings. The theme colour is spent only on actions, active navigation, links,
+   focus and progress. */
 
-/* Color tokens (--ds-bg, --ds-surface, --ds-text, --ds-primary, --ds-accent, etc.)
-   are theme-driven and defined in theme-tokens.generated.css — see
-   scripts/generate-theme-tokens.mjs and lib/theme/palettes.json. Only
-   non-color layout tokens live here. */
+/* Colour tokens are theme-driven and defined in theme-tokens.generated.css (see
+   scripts/generate-theme-tokens.mjs). Only layout, depth and type live here. */
 :root {
-  --ds-mid: #1b2735;
-  --ds-radius: 0.625rem;
+  --ds-radius: 0.75rem;
   --ds-radius-sm: 0.5rem;
   --ds-gap-section: 1.5rem;
-  --ds-gap-page: 1.25rem;
-  --ds-font: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --ds-gap-page: 1.5rem;
+  --ds-elev: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.03);
+  --ds-elev-lift: 0 16px 40px -20px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.05);
 }
 
-html:has(.internai-platform),
-body:has(.internai-platform) {
-  background: transparent;
+/* Shadows do not read on a dark ground: lift with a faint top highlight. */
+:root[data-appearance="dark"] {
+  --ds-elev: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --ds-elev-lift: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 48px -20px rgba(0, 0, 0, 0.7);
 }
 
 .internai-platform {
+  /* Declared here, not on :root: next/font defines --font-geist on <body>. */
+  --ds-font: var(--font-geist, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+  --ds-font-display: var(--ds-font);
+  --ds-border-hover: color-mix(in srgb, var(--ds-border-strong) 45%, var(--ds-border));
   color: var(--ds-text);
   font-family: var(--ds-font);
-  letter-spacing: -0.02em;
+  caret-color: var(--ds-primary-text);
+  scrollbar-color: var(--ds-scrollbar) transparent;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.internai-platform ::selection {
+  background: var(--ds-selection);
+}
+
+.internai-platform :focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
 }
 
 .internai-platform-content {
@@ -35,66 +52,72 @@ body:has(.internai-platform) {
   z-index: 50;
   border-color: var(--ds-border) !important;
   background: var(--ds-navbar) !important;
-  box-shadow: inset 0 -1px 0 var(--ds-border);
 }
 
 .internai-platform-content > footer {
   z-index: 40;
   border-color: var(--ds-border) !important;
   background: var(--ds-navbar) !important;
-  box-shadow: inset 0 1px 0 var(--ds-border);
 }
 
 /* Typography */
-.internai-platform .ds-label,
-.internai-platform .hp-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ds-muted);
+.internai-platform :is(h1, h2, h3, .ds-h1, .ds-h2, .ds-h3) {
+  letter-spacing: -0.018em;
+}
+
+/* Not on .truncate: this selector outranks the utility and would unwrap it. */
+.internai-platform :is(h1, h2, h3, .ds-h1, .ds-h2, .ds-h3):not(.truncate) {
+  text-wrap: balance;
+}
+
+.internai-platform :is(.ds-stat-value, .ds-table) {
+  font-variant-numeric: tabular-nums;
+}
+
+.internai-platform .ds-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1.4;
+  color: var(--ds-muted);
 }
 
 .internai-platform .ds-h1 {
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-  font-weight: 700;
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.028em;
   color: var(--ds-text);
 }
 
 .internai-platform .ds-h2 {
-  font-size: clamp(1.25rem, 2vw, 1.625rem);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--ds-text);
 }
 
 .internai-platform .ds-h3 {
   font-size: 1rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
   color: var(--ds-text);
 }
 
 .internai-platform .ds-body {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.55;
   color: var(--ds-text);
 }
 
 .internai-platform .ds-caption,
 .internai-platform .ds-sub {
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--ds-text-secondary, var(--ds-muted));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ds-text-secondary);
 }
 
 /* Surfaces & cards */
 .internai-platform .ds-surface,
-.internai-platform .hp-surface,
 .internai-platform .ds-card,
 .internai-platform .surface-muted,
 .internai-platform .surface-card,
@@ -102,23 +125,26 @@ body:has(.internai-platform) {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   background: var(--ds-surface);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.16), 0 10px 28px -14px rgba(0, 0, 0, 0.4);
-  background-image: none;
+  box-shadow: var(--ds-elev);
 }
 
 .internai-platform .ds-card,
 .internai-platform .surface-muted {
   position: relative;
   padding: 1.25rem;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .internai-platform .ds-card,
+  .internai-platform .surface-muted {
+    padding: 1.5rem;
+  }
 }
 
 .internai-platform .ds-card:hover,
-.internai-platform .ds-surface--interactive:hover,
-.internai-platform .hp-surface--interactive:hover {
-  border-color: var(--ds-border-strong);
-  background: var(--ds-surface-raised);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 4px rgba(0, 0, 0, 0.2), 0 16px 36px -16px rgba(0, 0, 0, 0.48);
+.internai-platform .ds-surface--interactive:hover {
+  border-color: var(--ds-border-hover);
 }
 
 .internai-platform .ds-card > .pointer-events-none {
@@ -131,18 +157,14 @@ body:has(.internai-platform) {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 2.25rem;
   border-radius: var(--ds-radius-sm);
-  padding: 0.65rem 1.35rem;
+  padding: 0.4rem 0.875rem;
   font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   cursor: pointer;
-}
-
-.internai-platform .ds-btn:focus-visible {
-  outline: 2px solid var(--ds-border-strong);
-  outline-offset: 2px;
 }
 
 .internai-platform .ds-btn:disabled {
@@ -151,117 +173,117 @@ body:has(.internai-platform) {
 }
 
 .internai-platform .ds-btn-primary {
-  border: 1px solid var(--ds-border-strong);
-  background: var(--ds-surface-raised);
-  color: var(--ds-accent);
+  border: 1px solid transparent;
+  background: var(--ds-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(16, 24, 40, 0.14);
+  color: var(--ds-on-primary);
 }
 
 .internai-platform .ds-btn-primary:hover:not(:disabled) {
-  background: rgba(35, 48, 68, 0.9);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: var(--ds-primary-hover);
 }
 
 .internai-platform .ds-btn-secondary {
   border: 1px solid var(--ds-border);
-  background: transparent;
+  background: var(--ds-surface);
+  box-shadow: var(--ds-elev);
   color: var(--ds-text);
 }
 
 .internai-platform .ds-btn-secondary:hover:not(:disabled) {
-  background: var(--ds-surface);
-  border-color: var(--ds-border-strong);
+  border-color: var(--ds-border-hover);
+  background: var(--ds-surface-hover);
 }
 
 .internai-platform .ds-btn-ghost {
   border: 1px solid transparent;
   background: transparent;
-  color: var(--ds-muted);
+  color: var(--ds-text-secondary);
 }
 
 .internai-platform .ds-btn-ghost:hover:not(:disabled) {
-  background: var(--ds-surface);
+  background: var(--ds-surface-raised);
   color: var(--ds-text);
 }
 
 .internai-platform .ds-btn-danger {
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  background: var(--ds-danger-bg);
+  border: 1px solid color-mix(in srgb, var(--ds-danger) 35%, transparent);
+  background: var(--ds-surface);
   color: var(--ds-danger);
 }
 
 .internai-platform .ds-btn-danger:hover:not(:disabled) {
-  background: rgba(127, 29, 29, 0.5);
-  border-color: rgba(248, 113, 113, 0.5);
+  background: var(--ds-danger-bg);
 }
 
 .internai-platform .ds-btn-sm {
-  padding: 0.5rem 1rem;
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
   font-size: 0.8125rem;
 }
 
 .internai-platform .ds-btn-lg {
-  padding: 0.8rem 1.6rem;
-  font-size: 1.0625rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.9375rem;
 }
 
-/* Inputs */
+/* Inputs. The outline keeps 3:1 contrast, so fields stay findable. */
 .internai-platform .ds-input,
 .internai-platform .ds-textarea,
 .internai-platform .ds-select {
   width: 100%;
-  border: 1px solid var(--ds-border);
+  border: 1px solid var(--ds-border-strong);
   border-radius: var(--ds-radius-sm);
-  background: var(--ds-surface);
+  background: var(--ds-input);
   color: var(--ds-text);
   font-size: 0.875rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .internai-platform .ds-input,
 .internai-platform .ds-select {
-  height: 2.75rem;
-  padding: 0 0.85rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
 }
 
 .internai-platform .ds-textarea {
   min-height: 6rem;
-  padding: 0.75rem 0.85rem;
+  padding: 0.625rem 0.75rem;
   resize: vertical;
 }
 
 .internai-platform .ds-input::placeholder,
 .internai-platform .ds-textarea::placeholder {
   color: var(--ds-muted);
-  opacity: 0.85;
 }
 
 .internai-platform .ds-input:focus,
 .internai-platform .ds-textarea:focus,
 .internai-platform .ds-select:focus {
   outline: none;
-  border-color: var(--ds-border-strong);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+  border-color: var(--ds-primary-text);
+  box-shadow: 0 0 0 3px var(--ds-selection);
 }
 
 .internai-platform .ds-input:disabled,
 .internai-platform .ds-textarea:disabled,
 .internai-platform .ds-select:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
-  background: var(--ds-surface);
 }
 
 .internai-platform .ds-input-label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--ds-muted);
+  color: var(--ds-text-secondary);
 }
 
 .internai-platform .ds-input-error {
   margin-top: 0.35rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ds-danger);
 }
 
@@ -274,13 +296,13 @@ body:has(.internai-platform) {
 }
 
 .internai-platform .ds-alert--success {
-  border-color: rgba(110, 231, 183, 0.25);
+  border-color: color-mix(in srgb, var(--ds-success) 30%, transparent);
   background: var(--ds-success-bg);
   color: var(--ds-success);
 }
 
 .internai-platform .ds-alert--error {
-  border-color: rgba(248, 113, 113, 0.3);
+  border-color: color-mix(in srgb, var(--ds-danger) 30%, transparent);
   background: var(--ds-danger-bg);
   color: var(--ds-danger);
 }
@@ -291,6 +313,7 @@ body:has(.internai-platform) {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   background: var(--ds-surface);
+  box-shadow: var(--ds-elev);
 }
 
 .internai-platform .ds-table {
@@ -300,15 +323,13 @@ body:has(.internai-platform) {
 }
 
 .internai-platform .ds-table th {
-  padding: 0.75rem 1rem;
+  padding: 0.625rem 1rem;
   text-align: left;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--ds-muted);
-  border-bottom: 1px solid var(--ds-border);
   background: var(--ds-surface-raised);
+  border-bottom: 1px solid var(--ds-border);
 }
 
 .internai-platform .ds-table td {
@@ -327,27 +348,29 @@ body:has(.internai-platform) {
 
 /* Stat cards */
 .internai-platform .ds-stat-card {
-  padding: 1.15rem 1.25rem;
+  padding: 1.125rem 1.25rem;
 }
 
 .internai-platform .ds-stat-card .ds-stat-value {
   margin-top: 0.5rem;
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1;
   letter-spacing: -0.03em;
   color: var(--ds-text);
 }
 
-.internai-platform .ds-stat-card .ds-stat-icon {
+.internai-platform .ds-stat-card .ds-stat-icon,
+.internai-platform .ds-stat-icon {
   display: flex;
-  height: 2.5rem;
-  width: 2.5rem;
+  height: 2.25rem;
+  width: 2.25rem;
   align-items: center;
   justify-content: center;
-  border-radius: var(--ds-radius-sm);
   border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-surface-raised);
-  color: var(--ds-accent);
+  color: var(--ds-text-secondary);
 }
 
 /* Dashboard shell */
@@ -357,22 +380,18 @@ body:has(.internai-platform) {
 
 .internai-platform .ds-sidebar {
   border-right: 1px solid var(--ds-border);
-  background: rgba(9, 10, 15, 0.72);
-  box-shadow: inset -1px 0 0 var(--ds-border);
+  background: var(--ds-sidebar);
 }
 
 .internai-platform .ds-shell-header {
   border-bottom: 1px solid var(--ds-border);
-  background: rgba(9, 10, 15, 0.82);
-  box-shadow: inset 0 -1px 0 var(--ds-border);
+  background: var(--ds-navbar);
 }
 
 .internai-platform .ds-nav-section-label {
   padding: 0 0.75rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--ds-muted);
 }
 
@@ -381,31 +400,36 @@ body:has(.internai-platform) {
   align-items: center;
   gap: 0.625rem;
   border-radius: var(--ds-radius-sm);
-  padding: 0.625rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--ds-muted);
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  color: var(--ds-text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .internai-platform .ds-nav-link:hover {
-  background: var(--ds-surface);
+  background: var(--ds-surface-raised);
   color: var(--ds-text);
 }
 
 .internai-platform .ds-nav-link.is-active {
-  border: 1px solid var(--ds-border-strong);
   background: var(--ds-surface-raised);
-  color: var(--ds-accent);
+  box-shadow: inset 0 0 0 1px var(--ds-border);
+  color: var(--ds-text);
+  font-weight: 600;
+}
+
+.internai-platform .ds-nav-link.is-active svg {
+  color: var(--ds-primary-text);
 }
 
 .internai-platform .ds-page-main {
-  padding: 1rem 1.25rem 1.5rem;
+  padding: 1.25rem 1.25rem 2rem;
 }
 
 @media (min-width: 1024px) {
   .internai-platform .ds-page-main {
-    padding: 1.25rem 1.5rem 2rem;
+    padding: 1.75rem 2rem 2.5rem;
   }
 }
 
@@ -423,20 +447,16 @@ body:has(.internai-platform) {
   border-radius: var(--ds-radius-sm);
   border: 1px solid var(--ds-border);
   background: var(--ds-surface);
+  box-shadow: var(--ds-elev);
   padding: 0.5rem;
-  color: var(--ds-muted);
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  color: var(--ds-text-secondary);
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .internai-platform .ds-icon-btn:hover {
-  border-color: var(--ds-border-strong);
-  background: var(--ds-surface-raised);
+  border-color: var(--ds-border-hover);
+  background: var(--ds-surface-hover);
   color: var(--ds-text);
-}
-
-.internai-platform .ds-icon-btn:focus-visible {
-  outline: 2px solid var(--ds-border-strong);
-  outline-offset: 2px;
 }
 
 .internai-platform .ds-badge {
@@ -448,10 +468,34 @@ body:has(.internai-platform) {
   border-radius: 9999px;
   padding: 0 0.25rem;
   font-size: 0.625rem;
-  font-weight: 700;
+  font-weight: 600;
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+}
+
+/* Older tracked-uppercase micro labels read as plain field labels */
+.internai-platform .uppercase[class*="tracking-"] {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Chips */
+.internai-platform .skill-chip {
+  color: var(--ds-text);
   background: var(--ds-surface-raised);
-  border: 1px solid var(--ds-border-strong);
-  color: var(--ds-accent);
+  border-color: var(--ds-border);
+}
+
+.internai-platform .skill-chip:hover {
+  border-color: var(--ds-border-hover);
+  background: var(--ds-surface-hover);
+}
+
+.internai-platform .intern-profile-page :is(.surface-subtle, .surface-muted) {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Animations */
@@ -468,7 +512,7 @@ body:has(.internai-platform) {
 
 .internai-platform .ds-animate-in,
 .internai-platform .animate-reveal {
-  animation: ds-fade-up 0.5s ease-out both;
+  animation: ds-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -494,11 +538,9 @@ body:has(.internai-platform) {
   color: var(--ds-muted) !important;
 }
 
-/* Primary text: light accent on dark surfaces only (not on light buttons/tabs) */
 .internai-platform a.text-primary-600,
-.internai-platform a.text-primary-700,
-.internai-platform .text-link.text-primary-600 {
-  color: var(--ds-accent);
+.internai-platform a.text-primary-700 {
+  color: var(--ds-primary-text);
 }
 
 .internai-platform .border-slate-200,
@@ -525,8 +567,8 @@ body:has(.internai-platform) {
 
 .internai-platform .text-link,
 .internai-platform .text-link-block {
-  color: var(--ds-accent);
-  text-decoration-color: rgba(200, 220, 255, 0.4);
+  color: var(--ds-primary-text);
+  text-decoration-color: currentColor;
 }
 
 .internai-platform .text-link:hover,
@@ -636,8 +678,8 @@ body:has(.internai-platform) {
   border-radius: var(--ds-radius);
   background: var(--ds-surface);
   padding: 1.25rem;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.16), 0 10px 28px -14px rgba(0, 0, 0, 0.4);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--ds-elev);
+  transition: border-color 0.2s ease;
 }
 
 .internai-platform .company-dashboard-item-card {
@@ -648,14 +690,12 @@ body:has(.internai-platform) {
 }
 
 .internai-platform .company-dashboard-item-card:hover {
-  border-color: var(--ds-border-strong);
-  background: var(--ds-surface-raised);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 4px rgba(0, 0, 0, 0.2), 0 16px 36px -16px rgba(0, 0, 0, 0.48);
+  border-color: var(--ds-border-hover);
 }
 
 .internai-platform .company-dashboard-item-card--highlight {
-  border-color: rgba(110, 231, 183, 0.45);
-  box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.16), 0 10px 28px -14px rgba(0, 0, 0, 0.4);
+  border-color: var(--ds-success);
+  box-shadow: inset 0 0 0 1px var(--ds-success);
 }
 
 .internai-platform .company-dashboard-card-grid {
@@ -705,7 +745,7 @@ body:has(.internai-platform) {
 
 .internai-platform .company-dashboard-metric-tile {
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: var(--ds-radius);
   background: var(--ds-surface);
   padding: 0.875rem 1rem;
 }
@@ -746,25 +786,30 @@ body:has(.internai-platform) {
 }
 
 .internai-platform .company-dashboard-hero-accent .ds-stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  border-color: var(--ds-border-hover);
+}
+
+.internai-platform .company-dashboard-metric-tile .ds-stat-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ds-text);
 }
 
 .internai-platform .company-dashboard-kpi-accent {
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.08), rgba(15, 23, 42, 0.02));
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  background: var(--ds-surface-raised);
+  transition: border-color 0.2s ease;
 }
 
 .internai-platform .company-dashboard-kpi-accent:hover {
-  border-color: rgba(99, 102, 241, 0.35);
-  transform: translateY(-1px);
+  border-color: var(--ds-border-hover);
 }
 
 .internai-platform .interview-countdown-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 
 .internai-platform .interview-countdown-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.12);
+  border-color: var(--ds-border-hover);
 }

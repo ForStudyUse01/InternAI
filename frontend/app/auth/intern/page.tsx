@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function InternAuthPage() {
   return (
-    <AuthPageShell>
+    <AuthPageShell role="intern">
       <RoleAuthForm role="intern" />
     </AuthPageShell>
   );

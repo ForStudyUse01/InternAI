@@ -41,6 +41,8 @@ function termFrequency(tokens = []) {
   return map;
 }
 
+// Bag-of-words cosine over term-frequency vectors: 1 = same vocabulary mix, 0 = nothing in common.
+// Deliberately simple and deterministic (no IDF, embeddings or external AI call), so scores are reproducible.
 function cosineSimilarity(tokensA = [], tokensB = []) {
   const tfA = termFrequency(tokensA);
   const tfB = termFrequency(tokensB);
@@ -92,6 +94,8 @@ function parseResumeText(text = "") {
   };
 }
 
+// Legacy 0-100 resume score used for applicant ranking: 50% text similarity to a benchmark built from the profile itself, plus capped
+// counts of skills/projects/certifications/education and a length check for structure. The dashboard score is resume-intelligence-v2.
 function calculateResumeScore(profile) {
   const skills = profile.skills || [];
   const projects = profile.projects || [];
@@ -171,6 +175,8 @@ function buildInternshipRecommendation(internSkills = [], internship = {}) {
   };
 }
 
+// An intern with no known skills gets [] (no arbitrary recommendations). Ranking: overall score, then required-skill match,
+// then role name, so ties always come out in the same order.
 function recommendInternships(internProfile, internships = [], options = {}) {
   const internSkills = normalizeSkillList(options.internSkills || getParsedResumeSkills(internProfile));
   if (internSkills.length === 0) {
@@ -215,6 +221,8 @@ function recommendInternships(internProfile, internships = [], options = {}) {
   });
 }
 
+// Recruiter-side ranking. finalScore = 55% required-skill match + 20% resume score + 25% project quality/relevance, capped at 100.
+// Skill match is weighted highest because it is the only criterion tied directly to this posting.
 function rankApplicantsForInternship(internship, applicantProfiles = []) {
   return applicantProfiles
     .map((profile) => {

@@ -258,7 +258,7 @@ export default function EditInternProfilePage() {
               </div>
 
               {error ? (
-                <div className="rounded-lg border border-[var(--ds-danger)]/40 bg-[var(--ds-danger-bg)] px-3 py-2 text-sm text-[var(--ds-danger)]">
+                <div className="rounded-lg border border-[color:color-mix(in_srgb,var(--ds-danger)_40%,transparent)] bg-[var(--ds-danger-bg)] px-3 py-2 text-sm text-[var(--ds-danger)]">
                   {error}
                 </div>
               ) : null}

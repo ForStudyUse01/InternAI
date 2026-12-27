@@ -27,7 +27,7 @@ import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { AppIcon } from "@/components/icons/app-icon";
-import { initialsFirstLast as initialsFor } from "@/components/dashboard/shared/avatar-initials";
+import { initialsFirstLast as initialsFor, toneForName } from "@/components/dashboard/shared/avatar-initials";
 import { cn } from "@/lib/utils";
 import { useCandidateCompare } from "./candidate-comparison-context";
 
@@ -38,13 +38,6 @@ const RECOMMENDATION_TONE: Record<string, BadgeTone> = {
   "Potential Fit": "warning",
   "Not Recommended Currently": "danger"
 };
-
-const AVATAR_GRADIENTS = [
-  "from-[var(--ds-chart-1)] to-[var(--ds-chart-2)]",
-  "from-[var(--ds-chart-3)] to-[var(--ds-chart-4)]",
-  "from-[var(--ds-chart-5)] to-[var(--ds-chart-6)]",
-  "from-[var(--ds-chart-2)] to-[var(--ds-chart-4)]"
-];
 
 function dedupe(items: string[]) {
   const seen = new Set<string>();
@@ -110,6 +103,8 @@ function matchFromApplication(application: CompanyApplication): CompanyMatchedCa
   };
 }
 
+// Flattens a ranked candidate into one comparable row. Prefers the AI evaluation's own strengths/weaknesses and falls back to the generic ones;
+// scores that do not exist stay null so they are left out of the best/worst highlighting.
 function buildEntry(ranked: RankedCandidate): CompareEntry {
   const { match, application, applicationId } = ranked;
   const intern = application?.intern;
@@ -140,6 +135,7 @@ function buildEntry(ranked: RankedCandidate): CompareEntry {
   };
 }
 
+// Ids of the best entries for a metric. Needs at least two numeric values, otherwise nothing is highlighted (nobody is 'best' on their own).
 function maxIds(entries: CompareEntry[], selector: (entry: CompareEntry) => number | null) {
   const values = entries.map((entry) => selector(entry)).filter((value): value is number => typeof value === "number");
   if (values.length < 2) return new Set<string>();
@@ -173,7 +169,7 @@ function ScoreCell({
         highest
           ? "border-[var(--ds-success)] bg-[var(--ds-success-bg)]"
           : lowest
-            ? "border-[var(--ds-danger)]/50 bg-[var(--ds-danger-bg)]"
+            ? "border-[color:color-mix(in_srgb,var(--ds-danger)_50%,transparent)] bg-[var(--ds-danger-bg)]"
             : "border-[var(--ds-border)] bg-[var(--ds-surface)]"
       )}
     >
@@ -304,7 +300,7 @@ export function CandidateComparisonWorkspace({
     >
       <div className={cn("flex flex-col gap-4 sm:flex-row sm:overflow-x-auto sm:pb-2 lg:grid lg:overflow-visible lg:pb-0", gridColsClass)}>
         {entries.map((entry) => {
-          const gradient = AVATAR_GRADIENTS[Math.abs(entry.applicationId.length + entry.candidateName.length) % AVATAR_GRADIENTS.length];
+          const tone = toneForName(entry.candidateName);
           const isBestFit = highestMatch.has(entry.applicationId);
           const commonSkills = entry.skills.filter((skill) => (skillCounts.get(skill.toLowerCase()) || 0) === entries.length && entries.length > 1);
           const uniqueSkills = entry.skills.filter((skill) => (skillCounts.get(skill.toLowerCase()) || 0) === 1 && entries.length > 1);
@@ -323,8 +319,8 @@ export function CandidateComparisonWorkspace({
                 >
                   <span
                     className={cn(
-                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] shadow-soft",
-                      gradient
+                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                      tone
                     )}
                   >
                     {initialsFor(entry.candidateName)}

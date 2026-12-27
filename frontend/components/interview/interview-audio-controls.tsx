@@ -40,7 +40,7 @@ export function InterviewAudioControls({
   onSelectSpeakerDevice
 }: InterviewAudioControlsProps) {
   return (
-    <div className="mx-auto mt-3 max-w-2xl space-y-2 px-4">
+    <div className="mx-auto mt-3 w-full max-w-2xl shrink-0 space-y-2 px-4">
       <div className="flex flex-wrap items-center justify-center gap-2">
         <span
           role="status"

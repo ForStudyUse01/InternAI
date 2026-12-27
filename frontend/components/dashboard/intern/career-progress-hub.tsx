@@ -47,7 +47,7 @@ function MilestoneChip({ milestone, index }: { milestone: Milestone; index: numb
       className={cn(
         "flex items-center gap-2.5 rounded-xl border px-3.5 py-3",
         milestone.done
-          ? "border-[var(--ds-success)]/30 bg-[var(--ds-success-bg)]"
+          ? "border-[color:color-mix(in_srgb,var(--ds-success)_30%,transparent)] bg-[var(--ds-success-bg)]"
           : "border-[var(--ds-border)] bg-[var(--ds-surface-raised)]"
       )}
     >

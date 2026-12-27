@@ -3,6 +3,8 @@ const path = require("path");
 const { PDFParse } = require("pdf-parse");
 const mammoth = require("mammoth");
 
+// Resume pipeline stage 1 helper: turns raw extractor output into one trimmed line per record, which is the shape the structured parser's
+// line heuristics expect. Also drops PDF page-footer lines such as '-- 1 of 2 --'.
 function normalizeExtractedText(text = "") {
   return String(text || "")
     .replace(/\r/g, "")
@@ -46,6 +48,9 @@ async function extractDocxText(filePath) {
   return normalizeExtractedText(result?.value || "");
 }
 
+// Resume pipeline stage 1: uploaded file -> plain text (stage 2 is resume-structured-parser, stage 3 resume-intelligence-v2).
+// Dispatches on MIME type or extension because clients report them inconsistently. Never throws: an unreadable, corrupt or unsupported
+// file yields '' and the caller treats empty text as 'could not parse' instead of a server error.
 async function parseResumeFile(file) {
   if (!file?.path) return "";
   if (!fs.existsSync(file.path)) return "";

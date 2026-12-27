@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AdminAuthPage() {
   return (
-    <AuthPageShell>
+    <AuthPageShell role="admin">
       <AdminAuthForm />
     </AuthPageShell>
   );

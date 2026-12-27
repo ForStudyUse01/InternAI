@@ -39,7 +39,7 @@ export function CompanyCandidateSearchView({
 }: CompanyCandidateSearchViewProps) {
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Candidate Search" subtitle="Search the full candidate pool by name or email." />
+      <CompanyDashboardPageIntro eyebrow="Matching" title="Candidate Search" subtitle="Search the full candidate pool by name or email." />
       <Card>
         <div className="flex flex-col gap-3">
           <SearchInput
@@ -105,7 +105,7 @@ export function CompanyCandidateSearchView({
 export function CompanySavedCandidatesView() {
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Saved Candidates" subtitle="Bookmarked shortlist for quick access later." />
+      <CompanyDashboardPageIntro eyebrow="Matching" title="Saved Candidates" subtitle="Bookmarked shortlist for quick access later." />
       <div className="company-dashboard-empty">
         <span className="ds-stat-icon mx-auto mb-3">
           <AppIcon icon={Bookmark} size="lg" />
@@ -133,7 +133,7 @@ export function CompanyFeedbackView({ apps }: { apps: CompanyApplication[] }) {
     .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Feedback" subtitle="Collected HR feedback on applications." />
+      <CompanyDashboardPageIntro eyebrow="Feedback & Reports" title="Feedback" subtitle="Collected HR feedback on applications." />
       {feedback.length === 0 ? (
         <EmptyState icon={MessageSquare} title="No feedback yet" description="HR feedback left on applications will appear here." />
       ) : (
@@ -188,7 +188,7 @@ export function CompanyNotesView({ apps }: { apps: CompanyApplication[] }) {
     .sort((a, b) => new Date(b.changedAt || 0).getTime() - new Date(a.changedAt || 0).getTime());
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="Hiring Notes" subtitle="Stage notes captured in pipeline updates." />
+      <CompanyDashboardPageIntro eyebrow="Feedback & Reports" title="Hiring Notes" subtitle="Stage notes captured in pipeline updates." />
       {notes.length === 0 ? (
         <EmptyState icon={StickyNote} title="No hiring notes yet" description="Notes added during pipeline stage updates will appear here." />
       ) : (
@@ -230,6 +230,7 @@ export function CompanyExportView({ isHrScoped, internships, apps, shortlisted, 
   return (
     <div className={companyDashboardStyles.pageStack}>
       <CompanyDashboardPageIntro
+        eyebrow="Feedback & Reports"
         title="Reports / Export"
         subtitle={isHrScoped ? "Export your assigned hiring records." : "Export company hiring reports."}
       />

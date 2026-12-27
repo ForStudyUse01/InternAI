@@ -1,5 +1,7 @@
 const { APPLICATION_STATUS } = require("../../../constants/enums");
 
+// Application status state machine: current status -> statuses it may move to. Rejected, selected and withdrawn have no exits.
+// Legacy statuses (reviewed, screening, interview, offered) stay listed so older records can still progress.
 const TRANSITIONS = Object.freeze({
   [APPLICATION_STATUS.APPLIED]: [APPLICATION_STATUS.UNDER_REVIEW, APPLICATION_STATUS.SHORTLISTED, APPLICATION_STATUS.ON_HOLD, APPLICATION_STATUS.REJECTED],
   [APPLICATION_STATUS.UNDER_REVIEW]: [APPLICATION_STATUS.SHORTLISTED, APPLICATION_STATUS.TECHNICAL_ROUND, APPLICATION_STATUS.ON_HOLD, APPLICATION_STATUS.REJECTED],
@@ -26,6 +28,7 @@ const TERMINAL_STATUSES = new Set([
   APPLICATION_STATUS.WITHDRAWN
 ]);
 
+// Same -> same counts as allowed so an idempotent re-save (for example editing notes) is not rejected.
 function canTransition(from, to) {
   if (!from || !to) return false;
   if (from === to) return true;

@@ -11,6 +11,7 @@ const { isHrScopedUser } = require("../../../services/company-access.service");
 const { canTransition } = require("../../../services/pipeline.service");
 const { withVersionRetry } = require("../../../shared/utils/with-version-retry");
 
+// A room opens 15 minutes before the scheduled time (tech check / warm-up) and stays joinable for LATE_JOIN_HOURS after it.
 const EARLY_JOIN_MINUTES = 15;
 const LATE_JOIN_HOURS = 3;
 const ROLE_CAPS = { intern: 1, company: 3 };
@@ -37,6 +38,21 @@ function getAccessWindow(scheduledTime) {
   return { start, end };
 }
 
+// The scheduled/opening times ride along in `details` so the client can show
+// "opens at HH:MM" and join automatically, instead of a dead-end error page
+// for anyone who opens the shared link early.
+function roomNotOpenError(room) {
+  const { start } = getAccessWindow(room.scheduledTime);
+  return new AppError(
+    "Interview room is not open yet. Please join at the scheduled time.",
+    403,
+    { scheduledTime: new Date(room.scheduledTime).toISOString(), opensAt: new Date(start).toISOString() },
+    { code: "ROOM_NOT_OPEN" }
+  );
+}
+
+// Live rooms only need to be before the end of the window (so people can rejoin after a dropped connection); completed rooms are closed to everyone;
+// scheduled rooms need `now` inside [start, end].
 function isWithinAccessWindow(room, now = Date.now()) {
   const { start, end } = getAccessWindow(room.scheduledTime);
   if (room.status === "live") {
@@ -69,6 +85,8 @@ async function getInternProfileByUserId(userId) {
   return profile;
 }
 
+// Core authorisation: only the invited intern, or a member of the company that owns the room, may enter (ids compared as strings).
+// enforceRecruiterScope=false is used by the socket access check; decision actions (notes, outcome, end) keep it on.
 async function assertRoomParticipant(user, room, { enforceRecruiterScope = true } = {}) {
   if (user.role === "intern") {
     const profile = await getInternProfileByUserId(user._id);
@@ -204,7 +222,7 @@ async function getRoomDetails(user, roomId) {
     }
     const { start } = getAccessWindow(room.scheduledTime);
     if (Date.now() < start) {
-      throw new AppError("Interview room is not open yet. Please join at the scheduled time.", 403);
+      throw roomNotOpenError(room);
     }
     throw new AppError("Interview room access window has expired", 403);
   }
@@ -262,7 +280,7 @@ async function joinRoom(user, roomId) {
     }
     const { start } = getAccessWindow(room.scheduledTime);
     if (Date.now() < start) {
-      throw new AppError("Interview room is not open yet. Please join at the scheduled time.", 403);
+      throw roomNotOpenError(room);
     }
     throw new AppError("Interview room access window has expired", 403);
   }
@@ -438,6 +456,7 @@ async function appendChatMessage(user, roomId, body) {
   };
 }
 
+// Called on every socket event, not just at join: access can lapse mid-call (window closed, round cancelled), so an earlier join is never trusted.
 async function verifySocketRoomAccess(user, roomId) {
   const room = await findRoomByRoomId(roomId);
   const participant = await assertRoomParticipant(user, room, { enforceRecruiterScope: false });

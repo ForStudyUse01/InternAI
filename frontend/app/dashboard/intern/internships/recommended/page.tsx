@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { SectionPanel } from "@/components/dashboard/shared/section-panel";
 import { Button } from "@/components/ui/button";
@@ -164,10 +165,9 @@ export default function RecommendedInternshipsPage() {
       {loading ? (
         <SkeletonPage />
       ) : (
-        <SectionPanel
-          title="Recommended Internships"
-          subtitle="Transparent recommendation model with separate required, preferred, and overall scoring."
-        >
+        <div className="space-y-5">
+        <DashboardPageHeader eyebrow="Internships" title="Recommended Internships" subtitle="Transparent recommendation model with separate required, preferred, and overall scoring." />
+        <SectionPanel title="Recommended Internships" hideTitle>
           {error && <p className="text-sm text-[var(--ds-danger)]">{error}</p>}
           {applyError && !error && <p className="text-sm text-[var(--ds-danger)]">{applyError}</p>}
           {applySuccess && !error && <p className="text-sm text-[var(--ds-success)]">{applySuccess}</p>}
@@ -225,7 +225,7 @@ export default function RecommendedInternshipsPage() {
                 const alreadyApplied = appliedInternshipIds.has(internshipId);
                 const isSaved = savedInternshipIds.has(internshipId);
                 return (
-                  <div key={internshipId} className="surface-subtle p-3.5">
+                  <div key={internshipId} className="surface-subtle intern-row p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <p className="text-sm font-semibold text-[var(--ds-text)]">{item.internship.role}</p>
@@ -279,6 +279,7 @@ export default function RecommendedInternshipsPage() {
             </div>
           )}
         </SectionPanel>
+        </div>
       )}
       {selectedInternship && (
         <InternApplicationModal

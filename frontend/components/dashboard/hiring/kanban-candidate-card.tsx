@@ -9,7 +9,7 @@ import { AppIcon } from "@/components/icons/app-icon";
 import { cn } from "@/lib/utils";
 import { CandidateCompareToggle } from "@/components/dashboard/company/candidate-compare-toggle";
 import { INTERVIEW_STATUS_TONE, type HiringPipelineStageKey } from "@/components/dashboard/hiring/hiring-utils";
-import { initialsFirstLast as initialsFor, gradientForName as gradientFor } from "@/components/dashboard/shared/avatar-initials";
+import { initialsFirstLast as initialsFor, toneForName } from "@/components/dashboard/shared/avatar-initials";
 
 type PriorityLevel = { label: string; tone: BadgeTone } | null;
 
@@ -81,7 +81,7 @@ function KanbanCandidateCardImpl({
   const appliedDate = application.createdAt ? new Date(application.createdAt).toLocaleDateString() : null;
   const interviewStatus = latestInterviewStatus(application);
   const priority = priorityFromEvaluation(ranked);
-  const gradient = gradientFor(name);
+  const tone = toneForName(name);
 
   return (
     <article
@@ -112,8 +112,8 @@ function KanbanCandidateCardImpl({
         >
           <span
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[11px] font-bold text-[var(--ds-on-primary)]",
-              gradient
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold",
+              tone
             )}
           >
             {initialsFor(name)}

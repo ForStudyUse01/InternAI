@@ -12,6 +12,12 @@ const config: Config = {
   },
   theme: {
     extend: {
+      // Controls 8px, cards 12px, large panels 16px.
+      borderRadius: { lg: "0.5rem", xl: "0.625rem", "2xl": "0.75rem", "3xl": "1rem" },
+      fontFamily: {
+        sans: ["var(--font-geist)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-geist)", "ui-sans-serif", "system-ui", "sans-serif"]
+      },
       colors: {
         primary: {
           50: "#eef4ff",

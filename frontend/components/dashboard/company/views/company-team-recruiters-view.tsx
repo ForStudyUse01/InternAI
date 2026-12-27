@@ -64,7 +64,7 @@ export function CompanyTeamRecruitersView({
 }: CompanyTeamRecruitersViewProps) {
   return (
     <div className={companyDashboardStyles.pageStack}>
-      <CompanyDashboardPageIntro title="HR Management" subtitle="CEO controls: create HR accounts, permissions, performance insights, and removal." />
+      <CompanyDashboardPageIntro eyebrow="Company Admin" title="HR Management" subtitle="CEO controls: create HR accounts, permissions, performance insights, and removal." />
       {!canManageRecruiters || !isCeoOrOwner ? (
         <EmptyState
           icon={ShieldAlert}

@@ -10,7 +10,7 @@ type PortalBrandHeaderProps = {
 
 export function PortalBrandHeader({ portalLabel, collapsed = false }: PortalBrandHeaderProps) {
   return (
-    <div className={cn("ds-card mb-6 p-4", collapsed && "px-2")}>
+    <div className={cn("mb-4 px-2 py-1.5", collapsed && "px-0")}>
       <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
         {/* Explicit h-9 w-9 (36px) keeps both axes CSS-governed to match the width/height
             props — without it, Tailwind's preflight `img { height: auto }` only overrides
@@ -25,8 +25,8 @@ export function PortalBrandHeader({ portalLabel, collapsed = false }: PortalBran
         />
         {!collapsed ? (
           <div className="min-w-0">
-            <p className="ds-label">{portalLabel}</p>
-            <h2 className="ds-h2 mt-1 truncate">{BRAND_NAME}</h2>
+            <h2 className="truncate text-[0.9375rem] font-semibold leading-tight text-[var(--ds-text)]">{BRAND_NAME}</h2>
+            <p className="mt-0.5 truncate text-xs text-[var(--ds-muted)]">{portalLabel}</p>
           </div>
         ) : null}
       </div>

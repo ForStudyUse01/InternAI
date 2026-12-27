@@ -90,9 +90,9 @@ export function AiInsightsModal({ open, internshipId, role, companyName, onClose
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--ds-border)] bg-gradient-to-r from-[var(--ds-primary)]/10 via-[var(--ds-accent)]/10 to-transparent px-5 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--ds-border)] px-5 py-4">
               <div className="flex min-w-0 flex-1 items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--ds-primary)]/10">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:color-mix(in_srgb,var(--ds-primary)_10%,transparent)]">
                   <AppIcon icon={Sparkles} size="md" className="text-[var(--ds-primary-text)]" />
                 </span>
                 <div className="min-w-0 flex-1">

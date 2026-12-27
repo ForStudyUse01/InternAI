@@ -85,9 +85,9 @@ export function RecentMessagesWidget({ role, chatHref }: RecentMessagesWidgetPro
                 <Link
                   href={href}
                   className={cn(
-                    "flex items-start justify-between gap-3 rounded-xl border px-3 py-2.5 transition hover:border-[var(--ds-primary)]/50 hover:bg-[var(--ds-surface-hover)]",
+                    "flex items-start justify-between gap-3 rounded-xl border px-3 py-2.5 transition hover:border-[color:color-mix(in_srgb,var(--ds-primary)_50%,transparent)] hover:bg-[var(--ds-surface-hover)]",
                     unread > 0
-                      ? "border-[var(--ds-primary)]/40 bg-[var(--ds-info-bg)]"
+                      ? "border-[color:color-mix(in_srgb,var(--ds-primary)_40%,transparent)] bg-[var(--ds-info-bg)]"
                       : "border-[var(--ds-border)] bg-[var(--ds-surface)]"
                   )}
                 >

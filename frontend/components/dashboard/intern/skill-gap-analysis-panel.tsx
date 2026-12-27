@@ -152,7 +152,7 @@ function MatchProgressRing({ percent, showRange, low, high }: { percent: number;
         </defs>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="bg-gradient-to-br from-[var(--ds-primary)] via-[var(--ds-success)] to-[var(--ds-accent)] bg-clip-text text-3xl font-bold tabular-nums tracking-tight text-transparent">
+        <span className="text-3xl font-semibold tabular-nums tracking-tight text-[var(--ds-text)]">
           {showRange ? `${low}–${high}` : display}
           <span className="text-lg font-semibold text-[var(--ds-muted)]">%</span>
         </span>
@@ -275,6 +275,7 @@ export function SkillGapAnalysisPanel({
   );
   const [showMoreBars, setShowMoreBars] = useState(false);
   const roleKey = targetRoleKeyProp || localRole;
+  // A chosen internship always wins over the generic role preset: the engine accepts either an internship object or a role key.
   const target = internship || roleKey;
 
   const gap = useMemo(() => runSkillGapPipeline(profile, target, analysis), [profile, target, analysis]);
@@ -376,10 +377,6 @@ export function SkillGapAnalysisPanel({
             "relative overflow-hidden px-8 py-10 sm:px-10 sm:py-12"
           )}
         >
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[var(--ds-primary)]/10 via-transparent to-[var(--ds-success)]/10"
-            aria-hidden
-          />
           <div className="relative flex flex-col items-center gap-8 sm:flex-row sm:justify-between sm:gap-12">
             <div className="flex-1 text-center sm:text-left">
               <p className="text-sm font-medium uppercase tracking-widest text-[var(--ds-muted)]">

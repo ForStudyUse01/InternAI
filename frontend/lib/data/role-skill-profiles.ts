@@ -11,6 +11,8 @@ export type RoleSkillProfile = {
   optionalSkills: string[];
 };
 
+// Curated role -> skill taxonomy behind the role dropdown and the skill-gap engine. The keys are also sent as ?targetRole= to the resume score API,
+// and the backend keeps a matching copy in constants/resume-intelligence-v2.js, so change both together.
 export const TARGET_ROLE_PROFILES: Record<string, RoleSkillProfile> = {
   full_stack_developer: {
     label: "Full Stack Developer",
@@ -88,6 +90,7 @@ export const TARGET_ROLE_OPTIONS = Object.entries(TARGET_ROLE_PROFILES).map(([ke
   label: profile.label
 }));
 
+// Relative importance in the weighted match: a missing core skill costs twice a secondary one and four times an optional one.
 export const TIER_WEIGHT: Record<SkillTier, number> = {
   core: 2,
   secondary: 1,

@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { SectionPanel } from "@/components/dashboard/shared/section-panel";
 import {
@@ -82,7 +83,9 @@ export default function SuggestionsPage() {
             <SkeletonText lines={4} />
           </div>
         ) : (
-          <SectionPanel title="Suggestions" subtitle="Generated from your resume data, recommendation results, and applications.">
+          <div className="space-y-5">
+          <DashboardPageHeader eyebrow="Feedback" title="Suggestions" subtitle="Generated from your resume data, recommendation results, and applications." />
+          <SectionPanel title="Suggestions" hideTitle>
             {error && <p className="text-sm text-[var(--ds-danger)]">{error}</p>}
             {!error && (
               <ul className="space-y-2 text-sm text-[var(--ds-text-secondary)]">
@@ -94,6 +97,7 @@ export default function SuggestionsPage() {
               </ul>
             )}
           </SectionPanel>
+          </div>
       )}
     </>
   );

@@ -187,7 +187,7 @@ export function PortfolioBuilderHub() {
             </div>
 
             {portfolio?.slug ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--ds-primary)]/30 bg-[var(--ds-info-bg)] px-3 py-2 text-sm">
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--ds-primary)_30%,transparent)] bg-[var(--ds-info-bg)] px-3 py-2 text-sm">
                 <span className="font-medium text-[var(--ds-primary-text)]">{portfolioAbsoluteUrl(portfolio.slug)}</span>
                 <Button
                   type="button"

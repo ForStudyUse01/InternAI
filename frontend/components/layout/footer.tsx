@@ -33,7 +33,6 @@ export function Footer({ theme = "light" }: FooterProps) {
               <p className="mt-1 text-xs text-[var(--ds-muted)]">{BRAND_TAGLINE}</p>
             </div>
           </div>
-          <p className="mt-3 max-w-sm text-sm text-[var(--ds-muted)]">{BRAND_TAGLINE}</p>
         </div>
 
         <div>

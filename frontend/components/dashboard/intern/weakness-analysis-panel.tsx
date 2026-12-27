@@ -24,9 +24,9 @@ type Props = {
 };
 
 const PRIORITY_BADGE: Record<WeaknessPriority, string> = {
-  High: "border-[var(--ds-danger)]/30 bg-[var(--ds-danger-bg)] text-[var(--ds-danger)]",
-  Medium: "border-[var(--ds-warning)]/30 bg-[var(--ds-warning-bg)] text-[var(--ds-warning)]",
-  Low: "border-[var(--ds-info)]/30 bg-[var(--ds-info-bg)] text-[var(--ds-info)]"
+  High: "border-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)] bg-[var(--ds-danger-bg)] text-[var(--ds-danger)]",
+  Medium: "border-[color:color-mix(in_srgb,var(--ds-warning)_30%,transparent)] bg-[var(--ds-warning-bg)] text-[var(--ds-warning)]",
+  Low: "border-[color:color-mix(in_srgb,var(--ds-info)_30%,transparent)] bg-[var(--ds-info-bg)] text-[var(--ds-info)]"
 };
 
 const PRIORITY_BAR: Record<WeaknessPriority, string> = {
@@ -197,7 +197,7 @@ export function WeaknessAnalysisPanel({ profile, options, loading = false, error
         {loading ? (
           <PanelSkeleton />
         ) : error ? (
-          <div role="alert" className="rounded-2xl border border-[var(--ds-danger)]/30 bg-[var(--ds-danger-bg)] px-6 py-10 text-center">
+          <div role="alert" className="rounded-2xl border border-[color:color-mix(in_srgb,var(--ds-danger)_30%,transparent)] bg-[var(--ds-danger-bg)] px-6 py-10 text-center">
             <AppIcon icon={AlertTriangle} size="md" className="mx-auto text-[var(--ds-danger)]" />
             <p className="mt-4 text-base font-semibold text-[var(--ds-text)]">
               Couldn&apos;t load weakness analysis

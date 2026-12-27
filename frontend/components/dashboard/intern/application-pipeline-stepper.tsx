@@ -23,18 +23,27 @@ type ApplicationPipelineStepperProps = {
   compact?: boolean;
 };
 
+/** A stage that ended or paused the journey: one quiet banner instead of the track. */
+function StatusBanner({ message, tone }: { message: string; tone: string }) {
+  return (
+    <p className={cn("flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium", tone)}>
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden />
+      {message}
+    </p>
+  );
+}
+
 export function ApplicationPipelineStepper({ status, compact = false }: ApplicationPipelineStepperProps) {
   const normalized = normalizeStatus(status);
-  const isRejected = normalized === "rejected" || normalized === "withdrawn";
   const activeIdx = PIPELINE_STEPS.findIndex((step) => step.key === normalized);
   const resolvedIdx = activeIdx >= 0 ? activeIdx : 0;
 
-  if (isRejected) {
-    return (
-      <div className="rounded-lg border border-[var(--ds-danger)] bg-[var(--ds-danger-bg)] px-3 py-2 text-center text-xs font-semibold text-[var(--ds-danger)]">
-        {normalized === "withdrawn" ? "Application Withdrawn" : "Application Rejected"}
-      </div>
-    );
+  if (normalized === "rejected") {
+    return <StatusBanner message="Application Rejected" tone="bg-[var(--ds-danger-bg)] text-[var(--ds-danger)]" />;
+  }
+
+  if (normalized === "withdrawn") {
+    return <StatusBanner message="Application Withdrawn" tone="bg-[var(--ds-surface-raised)] text-[var(--ds-text-secondary)]" />;
   }
 
   // "on_hold" has no PIPELINE_STEPS entry (it's a pause, not a stage), and
@@ -43,31 +52,29 @@ export function ApplicationPipelineStepper({ status, compact = false }: Applicat
   // banner (like the rejected/withdrawn cases above) avoids the alternative
   // of silently resetting the visible progress to just "Applied".
   if (normalized === "on_hold") {
-    return (
-      <div className="rounded-lg border border-[var(--ds-warning)] bg-[var(--ds-warning-bg)] px-3 py-2 text-center text-xs font-semibold text-[var(--ds-warning)]">
-        Application On Hold
-      </div>
-    );
+    return <StatusBanner message="Application On Hold" tone="bg-[var(--ds-warning-bg)] text-[var(--ds-warning)]" />;
   }
 
   return (
-    <div role="list" aria-label="Application pipeline progress" className={cn("grid gap-2", compact ? "grid-cols-4 sm:grid-cols-7" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-7")}>
+    <div
+      role="list"
+      aria-label="Application pipeline progress"
+      className={cn("grid gap-x-1.5 gap-y-3", compact ? "grid-cols-4 sm:grid-cols-7" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-7")}
+    >
       {PIPELINE_STEPS.map((step, idx) => {
         const done = idx <= resolvedIdx;
         const isCurrent = idx === resolvedIdx;
         return (
-          <div
-            key={step.key}
-            role="listitem"
-            aria-current={isCurrent ? "step" : undefined}
-            className={cn(
-              "rounded-lg border px-2 py-2 text-center text-[11px] font-medium leading-tight",
-              done
-                ? "border-[var(--ds-success)] bg-[var(--ds-success-bg)] text-[var(--ds-success)]"
-                : "border-[var(--ds-border)] bg-[var(--ds-card)] text-[var(--ds-muted)]"
-            )}
-          >
-            {step.label}
+          <div key={step.key} role="listitem" aria-current={isCurrent ? "step" : undefined} className="min-w-0">
+            <span className={cn("block h-1 rounded-full", done ? "bg-[var(--ds-primary)]" : "bg-[var(--ds-border)]")} aria-hidden />
+            <span
+              className={cn(
+                "mt-2 block text-xs leading-snug",
+                isCurrent ? "font-semibold text-[var(--ds-text)]" : done ? "text-[var(--ds-text-secondary)]" : "text-[var(--ds-muted)]"
+              )}
+            >
+              {step.label}
+            </span>
             <span className="sr-only">{done ? " (completed)" : ""}</span>
           </div>
         );
