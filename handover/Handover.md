@@ -33,3 +33,12 @@
 - Removed from the other repo: PR 8 closed, branch `linkedin-chat-and-resume-parser` deleted, `Changed-10` reset to aba702e. GitHub still keeps the closed PR and its commits.
 - Local only: branches `Changed-10` and `linkedin-chat-and-resume-parser` still hold the original commits.
 - Caution: local remote `origin` still points to the other repo. Push to the `internai` remote.
+
+
+## 2026-12-27: ready to deploy, not live yet
+- Repo/branch: `ForStudyUse01/InternAI`, `main`. Work in the clean clone folder `InternAI`. Model: Claude Sonnet 5.6.
+- Done: deploy guard passes, Next.js 15.5.31, Render build order, HTTPS mail (Brevo), `npm run create-admin`, README rewrite.
+- Tests: backend jest 188/188, deploy guard passes. Frontend unchanged since vitest 130/130 and `next build`. No real Brevo or Atlas call made.
+- Blockers: owner must sign in to MongoDB Atlas, Cloudinary, Brevo, Render and Vercel and enter the secrets (steps in README, Going live).
+- Open before real users: security audit findings of 2026-12-26 are not fixed. mongoose and nodemailer advisories need major upgrades.
+- Rollback: `git revert` the commits above 4a240a3.

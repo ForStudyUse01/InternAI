@@ -89,3 +89,17 @@
 - Do: commit to Changed-10 and push (fast-forward). Exclude uploads, presentation/poster/viva files (personal contact details), tool caches, tsbuildinfo. Replace real contact details in the parser test fixture with fictional ones.
 - Test checklist: backend jest, frontend tsc, vitest, next build.
 - Rollback: `git revert` the commit on Changed-10. main and the live site are not touched.
+
+## D-readme-2026-12-27: rewrite README for the redesign and going live
+- Why: owner asked for a proper README and a live site. The old one omitted the redesign and job finder, said email was optional (signup needs an OTP mail) and did not warn that `npm run seed` wipes the database.
+- Do: rewrite README.md from the code; fix the email variable names in backend/.env.example (code reads EMAIL_USER / EMAIL_PASS / EMAIL_FROM, not SMTP_*). No live link until a deployment exists.
+- Alternative: patch the old README. Rejected: its deployment section has no setup order.
+- Test checklist: every command, path and variable name in the README matches the repo.
+- Rollback: revert the commit.
+
+## D-golive-2026-12-27: HTTPS mail path and a create-admin script
+- Why: Render free blocks SMTP ports 25/465/587 (render.com/docs/free), so signup codes could never be sent. A fresh database has no admin, and `npm run seed` wipes data and sets demo passwords.
+- Do: `sendEmail` uses the Brevo HTTPS API when BREVO_API_KEY is set (Gmail SMTP otherwise). `npm run create-admin` creates one admin from ADMIN_EMAIL / ADMIN_PASSWORD and refuses existing emails.
+- Alternative: paid Render instance (costs money); seeding the live database (public passwords).
+- Test checklist: tests/unit/mailer.test.js, tests/integration/create-admin.test.js, full backend jest, deploy guard.
+- Rollback: unset BREVO_API_KEY, or revert the commit.
