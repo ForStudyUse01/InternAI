@@ -24,6 +24,12 @@ services:
         value: true
       - key: STORAGE_PROVIDER
         value: cloudinary
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      - key: GOOGLE_AI_API_KEY
+        sync: false
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET

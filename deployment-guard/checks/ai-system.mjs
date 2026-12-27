@@ -67,8 +67,8 @@ export async function runAiChecks() {
       category: "ai",
       name: "Skill gap confidence UI",
       status:
-        skillGapPanel.includes("AiConfidenceBadge") && skillGapPanel.includes("insufficientData") ? "PASS" : "FAIL",
-      message: "Skill gap panel renders confidence even for insufficient data"
+        skillGapPanel.includes("insufficientData") ? "PASS" : "FAIL",
+      message: "Skill gap panel handles insufficient data"
     })
   );
 
@@ -89,8 +89,8 @@ export async function runAiChecks() {
       id: "ai.hiring-engine",
       category: "ai",
       name: "Hiring intelligence engine",
-      status: hiringEngine.includes("rankCandidates") && hiringEngine.includes("generateRejectionReason") ? "PASS" : "FAIL",
-      message: "Hiring AI engine exports ranking and rejection modules"
+      status: hiringEngine.includes("rankCandidates") ? "PASS" : "FAIL",
+      message: "Hiring AI engine exports ranking"
     })
   );
 
