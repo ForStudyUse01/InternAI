@@ -26,3 +26,10 @@
 - To go live: merge to `main`; optional `GOOGLE_AI_API_KEY` on the backend (keyword rules without it).
 - Rollback: delete the branch; `main` is untouched.
 - 2026-12-27: PR 8 (both commits into `main`) opened; Vercel checks pass, mergeable, not merged.
+
+## 2026-12-27: moved to ForStudyUse01/InternAI (supersedes the push entries above)
+- The owner's repo is `ForStudyUse01/InternAI`, not `kirti-vispute/ai-internship-platform`.
+- Pushed: branch `redesign-and-job-finder` (current code without uploaded files), on top of InternAI `main` 94b1493. Not on InternAI `main`.
+- Removed from the other repo: PR 8 closed, branch `linkedin-chat-and-resume-parser` deleted, `Changed-10` reset to aba702e. GitHub still keeps the closed PR and its commits.
+- Local only: branches `Changed-10` and `linkedin-chat-and-resume-parser` still hold the original commits.
+- Caution: local remote `origin` still points to the other repo. Push to the `internai` remote.
